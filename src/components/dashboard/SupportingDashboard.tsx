@@ -17,6 +17,9 @@ interface SupportingDashboardProps {
 }
 
 const categoryColors: Record<BudgetItem["category"], string> = {
+  Lamaran: "#d48c6a",
+  "Pre-Wedding": "#8ca69c",
+  Midodareni: "#b68b4c",
   "Acara Utama": "#c98858",
   "Dekorasi & Venue": "#e3b5a4",
   Dokumentasi: "#b89569",

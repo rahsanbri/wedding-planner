@@ -1,6 +1,20 @@
+export const BUDGET_CATEGORIES = [
+  "Lamaran",
+  "Pre-Wedding",
+  "Midodareni",
+  "Acara Utama",
+  "Dekorasi & Venue",
+  "Dokumentasi",
+  "Busana & MUA",
+  "Katering & FnB",
+  "Lain-lain",
+] as const;
+
+export type BudgetCategory = (typeof BUDGET_CATEGORIES)[number];
+
 export interface BudgetItem {
   id: string;
-  category: "Acara Utama" | "Dekorasi & Venue" | "Dokumentasi" | "Busana & MUA" | "Katering & FnB" | "Lain-lain";
+  category: BudgetCategory;
   title: string;
   vendorName: string;
   estimatedBudget: number;

@@ -16,7 +16,7 @@ import {
   ArrowDown,
   Download
 } from "lucide-react";
-import { BudgetItem } from "@/data/budgetData";
+import { BUDGET_CATEGORIES, BudgetItem } from "@/data/budgetData";
 import { cn, createId } from "@/lib/utils";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import {
@@ -79,6 +79,8 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
   // Edit Item State
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  const [editCategory, setEditCategory] = useState<BudgetItem["category"]>("Acara Utama");
+  const [editVendor, setEditVendor] = useState("");
   const [editEstimate, setEditEstimate] = useState<number>(0);
   const [editPaid, setEditPaid] = useState<number>(0);
   const [editStatus, setEditStatus] = useState<BudgetItem["paymentStatus"]>("dp");
@@ -137,6 +139,8 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
   const handleStartEdit = (item: BudgetItem) => {
     setEditingId(item.id);
     setEditTitle(item.title);
+    setEditCategory(item.category);
+    setEditVendor(item.vendorName);
     setEditEstimate(item.estimatedBudget);
     setEditPaid(item.actualPaid);
     setEditStatus(item.paymentStatus);
@@ -151,6 +155,8 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
           ? {
               ...item,
               title: editTitle.trim() || item.title,
+              category: editCategory,
+              vendorName: editVendor.trim() || item.vendorName,
               estimatedBudget: Number(editEstimate),
               actualPaid: Number(editPaid),
               paymentStatus: Number(editPaid) >= Number(editEstimate) ? "lunas" : editStatus,
@@ -371,12 +377,11 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
               className="px-3 py-2 rounded-xl bg-[#fbf7f2] border border-[#ede4d8] text-xs font-semibold text-[#3a281c]"
             >
               <option value="all">Semua Kategori</option>
-              <option value="Acara Utama">Acara Utama</option>
-              <option value="Dekorasi & Venue">Dekorasi & Venue</option>
-              <option value="Dokumentasi">Dokumentasi</option>
-              <option value="Katering & FnB">Katering & FnB</option>
-              <option value="Busana & MUA">Busana & MUA</option>
-              <option value="Lain-lain">Lain-lain</option>
+              {BUDGET_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
             <button
               type="button"
@@ -414,12 +419,11 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
                 onChange={(e) => setNewCategory(e.target.value as BudgetItem["category"])}
                 className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
               >
-                <option value="Acara Utama">Acara Utama</option>
-                <option value="Dekorasi & Venue">Dekorasi & Venue</option>
-                <option value="Dokumentasi">Dokumentasi</option>
-                <option value="Katering & FnB">Katering & FnB</option>
-                <option value="Busana & MUA">Busana & MUA</option>
-                <option value="Lain-lain">Lain-lain</option>
+                {BUDGET_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -562,8 +566,29 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
                           className="w-full px-2 py-1 bg-white border border-[#c98858] rounded text-xs"
                         />
                       </td>
-                      <td className="py-3 px-3 text-[#7a6452]">{item.category}</td>
-                      <td className="py-3 px-3 text-[#7a6452]">{item.vendorName}</td>
+                      <td className="py-3 px-3">
+                        <select
+                          value={editCategory}
+                          onChange={(e) => setEditCategory(e.target.value as BudgetItem["category"])}
+                          aria-label="Edit kategori anggaran"
+                          className="px-2 py-1 bg-white border border-[#c98858] rounded text-xs text-[#3a281c]"
+                        >
+                          {BUDGET_CATEGORIES.map((category) => (
+                            <option key={category} value={category}>
+                              {category}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="py-3 px-3">
+                        <input
+                          type="text"
+                          value={editVendor}
+                          onChange={(e) => setEditVendor(e.target.value)}
+                          aria-label="Edit vendor atau PIC"
+                          className="w-full px-2 py-1 bg-white border border-[#c98858] rounded text-xs"
+                        />
+                      </td>
                       <td className="py-3 px-3 text-right">
                         <input
                           type="number"
@@ -687,6 +712,28 @@ export function BudgetPage({ onBack, initialShowAddForm = false }: BudgetPagePro
                     aria-label="Judul pos anggaran"
                     className="w-full px-2.5 py-1.5 bg-white border border-[#c98858] rounded-lg text-xs"
                   />
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={editCategory}
+                      onChange={(event) => setEditCategory(event.target.value as BudgetItem["category"])}
+                      aria-label="Kategori pos anggaran"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs text-[#3a281c]"
+                    >
+                      {BUDGET_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      value={editVendor}
+                      onChange={(event) => setEditVendor(event.target.value)}
+                      placeholder="Vendor / PIC"
+                      aria-label="Vendor atau PIC"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs"
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="number"
