@@ -1,5 +1,7 @@
+"use client";
+
 import React from "react";
-import { Church, Camera, Flower2, Heart, Eye } from "lucide-react";
+import { Church, Camera, Flower2, Heart, Eye, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import { eventProgress } from "@/lib/selectors";
@@ -14,30 +16,34 @@ export const eventCardData = [
   {
     id: "gereja",
     title: "Gereja",
+    shortLabel: "Pemberkatan",
     icon: Church,
-    barColor: "bg-[#d49957]",
-    circleBg: "bg-[#faece0] text-[#b57a41]",
+    barColor: "bg-[var(--bronze)]",
+    iconBg: "bg-[var(--champagne-soft)] text-[var(--bronze)]",
   },
   {
     id: "prewedding",
     title: "Pre-Wedding",
+    shortLabel: "Dokumentasi",
     icon: Camera,
-    barColor: "bg-[#558252]",
-    circleBg: "bg-[#faece0] text-[#b57a41]",
+    barColor: "bg-[var(--sage)]",
+    iconBg: "bg-[var(--sage-soft)] text-[var(--sage-ink)]",
   },
   {
     id: "midodareni",
     title: "Midodareni",
+    shortLabel: "Adat Jawa",
     icon: Flower2,
-    barColor: "bg-[#b85e6f]",
-    circleBg: "bg-[#faece0] text-[#b57a41]",
+    barColor: "bg-[var(--rose-taupe)]",
+    iconBg: "bg-[var(--rose-taupe-soft)] text-[var(--rose-taupe-ink)]",
   },
   {
     id: "resepsi",
     title: "Resepsi Pernikahan",
+    shortLabel: "Perayaan",
     icon: Heart,
-    barColor: "bg-[#9ea873]",
-    circleBg: "bg-[#faece0] text-[#b57a41]",
+    barColor: "bg-[var(--espresso)]",
+    iconBg: "bg-[var(--bg-subtle)] text-[var(--espresso)]",
   },
 ];
 
@@ -49,83 +55,106 @@ export function EventCardsGrid({
   const { data } = useWeddingData();
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-5">
-      {eventCardData.map((card) => {
-        const Icon = card.icon;
-        const isSelected = selectedEventId === card.id;
-        const progress = eventProgress(data.eventTasks[card.id] ?? []);
-        const meta = data.eventMetas?.[card.id];
-        const displayTitle = meta?.title || card.title;
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-serif text-[19px] sm:text-[21px] font-semibold text-[var(--ink-primary)] tracking-tight">
+          Rangkaian Acara Utama
+        </h2>
+        <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+          4 pilar utama pernikahan
+        </span>
+      </div>
 
-        return (
-          <div
-            key={card.id}
-            className={cn(
-              "soft-card relative w-full p-2.5 sm:p-4 md:p-5 lg:p-6 flex flex-col items-center text-center group select-none transition-shadow hover:shadow-md",
-              isSelected && "ring-2 ring-[#c98858] border-transparent"
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => onSelectEvent(card.id)}
-              aria-label={`Buka detail ${displayTitle}`}
-              aria-pressed={isSelected}
-              className="absolute inset-0 rounded-[1.125rem] cursor-pointer focus-visible:outline-offset-4"
-            />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+        {eventCardData.map((card) => {
+          const Icon = card.icon;
+          const isSelected = selectedEventId === card.id;
+          const tasks = data.eventTasks[card.id] ?? [];
+          const completed = tasks.filter((t) => t.completed).length;
+          const progress = eventProgress(tasks);
+          const meta = data.eventMetas?.[card.id];
+          const displayTitle = meta?.title || card.title;
+          const scheduleText = meta?.targetDate
+            ? `${meta.targetDate}${meta.time ? ` • ${meta.time}` : ""}`
+            : card.shortLabel;
 
-            {onOpenQuickView && (
+          return (
+            <div
+              key={card.id}
+              className={cn(
+                "editorial-card editorial-card-interactive relative p-3.5 flex flex-col justify-between gap-3 group select-none",
+                isSelected && "ring-2 ring-[var(--bronze)] border-transparent",
+              )}
+            >
               <button
                 type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onOpenQuickView(card.id);
-                }}
-                aria-label={`Ringkasan cepat ${displayTitle}`}
-                title={`Ringkasan cepat ${displayTitle}`}
-                className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-20 p-1 sm:p-1.5 rounded-full bg-[#ffffff]/90 border border-[#ede4d8] text-[#7a6452] hover:text-[#3a281c] hover:bg-[#ffffff] transition-colors shadow-2xs cursor-pointer"
-              >
-                <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              </button>
-            )}
+                onClick={() => onSelectEvent(card.id)}
+                aria-label={`Buka detail ${displayTitle}`}
+                aria-pressed={isSelected}
+                className="absolute inset-0 rounded-[var(--radius-lg)] cursor-pointer"
+              />
 
-            <div className="relative z-10 pointer-events-none flex flex-col items-center w-full">
-              <div
-                className={cn(
-                  "w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-full flex items-center justify-center mb-1.5 sm:mb-2.5 md:mb-3.5 transition-transform group-hover:scale-105",
-                  card.circleBg
-                )}
-              >
-                <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-7 md:h-7 lg:w-8 lg:h-8 stroke-[1.6]" />
-              </div>
-
-              <h3 className="text-xs sm:text-sm md:text-[15px] lg:text-base font-serif font-bold text-[#3a281c] group-hover:text-[#995c32] transition-colors mb-1.5 sm:mb-2 md:mb-3 line-clamp-1">
-                {displayTitle}
-              </h3>
-
-              <div className="w-full mt-auto">
-                <div className="flex items-baseline justify-between mb-1 sm:mb-1.5 md:mb-2 px-0.5">
-                  <span className="text-xs sm:text-base md:text-xl lg:text-2xl font-serif font-bold text-[#3a281c] leading-none">
-                    {progress}%
-                  </span>
-                  <span className="text-[8.5px] sm:text-[10px] md:text-[11px] text-[#6f5a49] font-medium uppercase tracking-wider">
-                    Progress
-                  </span>
-                </div>
-
-                <div className="w-full bg-[#f1e7da] rounded-full h-1.5 sm:h-2 overflow-hidden">
+              {/* Top Row: Compact Icon + Title + Quick View */}
+              <div className="relative z-10 pointer-events-none flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5 min-w-0">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-all duration-500",
-                      card.barColor
+                      "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
+                      card.iconBg,
                     )}
+                  >
+                    <Icon className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--bronze)] transition-colors leading-snug line-clamp-1">
+                      {displayTitle}
+                    </h3>
+                    <p className="text-[11px] text-[var(--ink-muted)] truncate mt-0.5">
+                      {scheduleText}
+                    </p>
+                  </div>
+                </div>
+
+                {onOpenQuickView && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onOpenQuickView(card.id);
+                    }}
+                    aria-label={`Ringkasan cepat ${displayTitle}`}
+                    title="Ringkasan cepat"
+                    className="pointer-events-auto relative z-20 w-8 h-8 rounded-lg bg-[var(--bg-surface-warm)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {/* Bottom Row: Slim Progress Bar + Task Count */}
+              <div className="relative z-10 pointer-events-none space-y-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="num text-[11px] text-[var(--ink-secondary)]">
+                    {tasks.length > 0
+                      ? `${completed}/${tasks.length} tugas selesai`
+                      : "Belum ada tugas"}
+                  </span>
+                  <span className="num text-[12px] font-semibold text-[var(--ink-primary)] flex items-center gap-0.5">
+                    {progress}%
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="w-full bg-[var(--bg-subtle)] rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className={cn("h-full rounded-full transition-all duration-500", card.barColor)}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

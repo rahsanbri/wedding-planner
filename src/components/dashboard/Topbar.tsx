@@ -8,9 +8,9 @@ import {
   CheckSquare,
   Menu,
   Plus,
+  Search,
   Users,
   Wallet,
-  LogOut,
 } from "lucide-react";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import {
@@ -20,38 +20,53 @@ import {
 import type { NotificationTone } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/auth";
+import { AmRingsLogo } from "@/components/ui/Primitives";
 
 interface TopbarProps {
+  currentView: string;
   onOpenMobileMenu: () => void;
   onOpenSearch?: () => void;
   onNavigate: (view: string) => void;
   onQuickAdd: (view: string) => void;
-  isDashboard?: boolean;
   currentUser?: AuthUser | null;
   onLogout?: () => void;
 }
 
+const viewTitles: Record<string, string> = {
+  overview: "Ringkasan Pernikahan",
+  gereja: "Pemberkatan Gereja",
+  prewedding: "Pre-Wedding",
+  midodareni: "Midodareni",
+  resepsi: "Resepsi Pernikahan",
+  budget: "Budget Tracker",
+  checklist: "Master Checklist",
+  vendors: "Vendor Database",
+  guests: "Daftar Tamu & RSVP",
+  rundown: "Timeline & Rundown",
+  report: "Laporan & Export",
+  settings: "Pengaturan",
+};
+
 const quickActions = [
-  { id: "guests", label: "Tambah Tamu", description: "Guest list & RSVP", icon: Users },
-  { id: "budget", label: "Pos Anggaran", description: "Budget tracker", icon: Wallet },
-  { id: "vendors", label: "Vendor Baru", description: "Vendor database", icon: Briefcase },
-  { id: "checklist", label: "Checklist Baru", description: "Master checklist", icon: CheckSquare },
-  { id: "rundown", label: "Agenda Timeline", description: "Rundown & timeline", icon: CalendarRange },
+  { id: "guests", label: "Tambah Tamu", description: "Daftar tamu & RSVP", icon: Users },
+  { id: "budget", label: "Pos Anggaran", description: "Catat estimasi & pembayaran", icon: Wallet },
+  { id: "vendors", label: "Vendor Baru", description: "Tambah kontak mitra", icon: Briefcase },
+  { id: "checklist", label: "Tugas Checklist", description: "To-do lintas fase", icon: CheckSquare },
+  { id: "rundown", label: "Agenda Timeline", description: "Milestone persiapan", icon: CalendarRange },
 ];
 
 const toneStyles: Record<NotificationTone, string> = {
-  urgent: "bg-[#e11d48]",
-  warning: "bg-amber-500",
-  info: "bg-[#789d6e]",
+  urgent: "bg-[#B4464F]",
+  warning: "bg-[#B88234]",
+  info: "bg-[var(--sage)]",
 };
 
 export function Topbar({
+  currentView,
   onOpenMobileMenu,
+  onOpenSearch,
   onNavigate,
   onQuickAdd,
-  isDashboard = true,
-  currentUser,
-  onLogout,
 }: TopbarProps) {
   const {
     data,
@@ -63,6 +78,7 @@ export function Topbar({
     hasPendingLocalChanges,
     syncWithCloud,
   } = useWeddingData();
+
   const notifications = useMemo(() => buildNotifications(data), [data]);
   const unreadNotifications = useMemo(
     () => filterUnreadNotifications(notifications, data.readNotificationIds),
@@ -77,8 +93,10 @@ export function Topbar({
     setQuickActionsOpen(false);
   };
 
+  const currentTitle = viewTitles[currentView] || "Wedding Planner A&M";
+
   return (
-    <header className="relative h-14 sm:h-16 px-3.5 sm:px-6 md:px-10 bg-transparent flex items-center justify-between gap-2 sm:gap-4 select-none w-full print:hidden">
+    <header className="sticky top-0 z-30 h-[52px] sm:h-14 shrink-0 px-3 sm:px-5 lg:px-7 glass-panel border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 sm:gap-3 select-none w-full print:hidden">
       {(notificationsOpen || quickActionsOpen) && (
         <button
           type="button"
@@ -88,18 +106,28 @@ export function Topbar({
         />
       )}
 
-      {/* Left side: Mobile Menu Hamburger & Cloud Sync Status */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      {/* Left: Mobile/Tablet menu trigger + contextual title + Cloud Sync */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="p-2 rounded-xl bg-[#ffffff] text-[#7a6452] shadow-xs lg:hidden border border-[#ede4d8] cursor-pointer shrink-0"
+          className="lg:hidden w-10 h-10 -ml-1 rounded-lg flex items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
           aria-label="Buka menu navigasi"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Realtime Cloud Sync Status */}
+        {/* Mobile Brand + Context */}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="md:hidden text-[var(--bronze)] shrink-0">
+            <AmRingsLogo className="w-5 h-4" />
+          </span>
+          <span className="text-[13.5px] sm:text-[14px] font-semibold text-[var(--ink-primary)] truncate">
+            {currentTitle}
+          </span>
+        </div>
+
+        {/* Cloud Sync Pill */}
         <button
           type="button"
           onClick={() => {
@@ -108,196 +136,164 @@ export function Topbar({
             }
           }}
           className={cn(
-            "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors shrink-0",
+            "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors shrink-0",
             isCloudConnected && "cursor-pointer hover:brightness-95",
             isCloudConnected
               ? cloudSyncStatus === "error"
-                ? "bg-red-50 text-red-700 border-red-200"
+                ? "bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] border-[var(--status-danger-border)]"
                 : cloudSyncStatus === "syncing" || hasPendingLocalChanges
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200"
-              : "bg-[#f4ece1]/80 text-[#8c7a6d] border-[#ede4d8]"
+                  ? "bg-[var(--status-warning-bg)] text-[var(--status-warning-ink)] border-[var(--status-warning-border)]"
+                  : "bg-[var(--status-success-bg)] text-[var(--status-success-ink)] border-[var(--status-success-border)]"
+              : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-subtle)]",
           )}
           title={
             isCloudConnected
               ? cloudSyncStatus === "error"
-                ? cloudError || "Koneksi Supabase gagal. Klik untuk coba sinkronkan ulang."
+                ? cloudError || "Koneksi Supabase gagal. Klik untuk sinkronkan ulang."
                 : cloudSyncStatus === "syncing"
                   ? "Sedang menyinkronkan data dengan Supabase..."
                   : hasPendingLocalChanges
                     ? "Ada perubahan lokal menunggu sinkronisasi. Klik untuk sinkronkan."
-                    : "Terkoneksi langsung ke Supabase Realtime (Multi-device). Klik untuk sinkronkan."
-              : "Penyimpanan lokal aktif. Masukkan kredensial Supabase untuk sinkronisasi cloud real-time."
+                    : "Tersinkronisasi langsung dengan Supabase Realtime."
+              : "Penyimpanan lokal aktif."
           }
         >
           <span
             className={cn(
-              "w-2 h-2 rounded-full",
+              "w-1.5 h-1.5 rounded-full",
               isCloudConnected
                 ? cloudSyncStatus === "error"
-                  ? "bg-red-500 animate-pulse"
+                  ? "bg-[#B4464F]"
                   : cloudSyncStatus === "syncing" || hasPendingLocalChanges
-                    ? "bg-amber-500 animate-pulse"
-                    : "bg-emerald-500"
-                : "bg-[#a69687]"
+                    ? "bg-[#B88234] animate-pulse"
+                    : "bg-[var(--sage)]"
+                : "bg-[var(--ink-muted)]",
             )}
+            aria-hidden="true"
           />
           <span>
             {isCloudConnected
               ? cloudSyncStatus === "error"
-                ? "Cloud Offline"
+                ? "Offline"
                 : cloudSyncStatus === "syncing"
-                  ? "Syncing..."
+                  ? "Sync..."
                   : hasPendingLocalChanges
                     ? "Menunggu Sync"
-                    : "Cloud Live"
-              : "Mode Lokal"}
+                    : "Tersinkron"
+              : "Lokal"}
           </span>
         </button>
       </div>
 
-      {/* Right side: notifications, quick actions, and user profile */}
-      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        {isDashboard && (
-          <>
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuickActionsOpen(false);
-                  setNotificationsOpen((previous) => !previous);
-                }}
-                aria-label={`Notifikasi (${unreadCount} belum dibaca)`}
-                aria-expanded={notificationsOpen}
-                aria-haspopup="menu"
-                className="relative p-2 sm:p-2.5 rounded-full bg-[#ffffff] text-[#7a6452] shadow-xs border border-[#ede4d8] hover:bg-[#fcf8f4] transition-colors cursor-pointer"
-              >
-                <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] sm:min-w-[18px] h-[16px] sm:h-[18px] px-1 rounded-full bg-[#e11d48] text-[#ffffff] text-[9px] sm:text-[9.5px] font-bold flex items-center justify-center ring-2 ring-[#ffffff]">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-              </button>
+      {/* Right: Search, Notifications, Quick Actions (always available on every view) */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {onOpenSearch && (
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Cari tamu, vendor, anggaran, atau tugas"
+            className="inline-flex items-center gap-2 min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden md:inline text-xs">Cari...</span>
+            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--bg-subtle)] text-[var(--ink-muted)] border border-[var(--border-subtle)]">
+              Ctrl K
+            </kbd>
+          </button>
+        )}
 
-              {notificationsOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto custom-scrollbar rounded-2xl border border-[#ede4d8] bg-[#ffffff] shadow-xl z-50 p-2">
-                  <div className="flex items-start justify-between gap-2 px-2 py-1.5 border-b border-[#f0e6d8]">
-                    <div>
-                      <p className="text-xs font-bold text-[#3a281c]">Notifikasi</p>
-                      <p className="text-[10px] text-[#6f5a49] mt-0.5">
-                        {unreadCount} belum dibaca • {notifications.length} item
-                      </p>
-                    </div>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          markAllNotificationsRead(
-                            notifications.map((notification) => notification.id),
-                          )
-                        }
-                        className="text-[10px] font-bold text-[#805030] hover:text-[#3a281c] underline underline-offset-2 shrink-0 cursor-pointer"
-                      >
-                        Tandai semua
-                      </button>
-                    )}
-                  </div>
+        {/* Notifications */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setQuickActionsOpen(false);
+              setNotificationsOpen((prev) => !prev);
+            }}
+            aria-label={`Notifikasi (${unreadCount} belum dibaca)`}
+            aria-expanded={notificationsOpen}
+            aria-haspopup="menu"
+            className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-default)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <Bell className="w-4 h-4" aria-hidden="true" />
+            {unreadCount > 0 && (
+              <span className="num absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B4464F] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-[var(--bg-canvas)]">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
 
-                  {notifications.length === 0 ? (
-                    <p className="px-2 py-6 text-center text-[11px] text-[#6f5a49]">
-                      Semua beres. Tidak ada item yang perlu ditindaklanjuti.
-                    </p>
-                  ) : (
-                    <div className="pt-1">
-                      {notifications.map((notification) => {
-                        const isUnread = !data.readNotificationIds.includes(
-                          notification.id,
-                        );
-
-                        return (
-                          <button
-                            key={notification.id}
-                            type="button"
-                            onClick={() => {
-                              markNotificationRead(notification.id);
-                              onNavigate(notification.view);
-                              closeMenus();
-                            }}
-                            className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#f8efe5] transition-colors cursor-pointer"
-                          >
-                            <span
-                              className={cn(
-                                "w-2 h-2 rounded-full mt-1.5 shrink-0",
-                                isUnread
-                                  ? toneStyles[notification.tone]
-                                  : "bg-[#e5ded5]",
-                              )}
-                            />
-                            <span className="min-w-0">
-                              <span
-                                className={cn(
-                                  "block text-[11px] font-bold",
-                                  isUnread ? "text-[#3a281c]" : "text-[#6f5a49]",
-                                )}
-                              >
-                                {notification.title}
-                              </span>
-                              <span className="block text-[10.5px] text-[#6f5a49] leading-snug mt-0.5">
-                                {notification.description}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setNotificationsOpen(false);
-                  setQuickActionsOpen((previous) => !previous);
-                }}
-                aria-label="Aksi cepat"
-                aria-expanded={quickActionsOpen}
-                aria-haspopup="menu"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-[#c98858] text-[#ffffff] shadow-xs hover:brightness-105 transition-all cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline text-xs font-semibold">Aksi Cepat</span>
-              </button>
-
-              {quickActionsOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#ede4d8] bg-[#ffffff] shadow-xl z-50 p-2">
-                  <p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6f5a49]">
-                    Tambah Cepat
+          {notificationsOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-full mt-2 w-[310px] max-w-[calc(100vw-1.5rem)] max-h-[68vh] overflow-y-auto custom-scrollbar rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)] z-50 p-2"
+            >
+              <div className="flex items-start justify-between gap-2 px-2.5 py-2 border-b border-[var(--border-subtle)]">
+                <div>
+                  <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                    Notifikasi
                   </p>
-                  {quickActions.map((action) => {
-                    const Icon = action.icon;
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    {unreadCount} belum dibaca • {notifications.length} item
+                  </p>
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      markAllNotificationsRead(
+                        notifications.map((n) => n.id),
+                      )
+                    }
+                    className="text-[11px] font-semibold text-[var(--bronze)] hover:text-[var(--ink-primary)] underline underline-offset-2 shrink-0 cursor-pointer"
+                  >
+                    Tandai semua
+                  </button>
+                )}
+              </div>
+
+              {notifications.length === 0 ? (
+                <p className="px-3 py-6 text-center text-xs text-[var(--ink-muted)]">
+                  Semua beres. Tidak ada item yang perlu ditindaklanjuti.
+                </p>
+              ) : (
+                <div className="pt-1 space-y-0.5">
+                  {notifications.map((notification) => {
+                    const isUnread = !data.readNotificationIds.includes(
+                      notification.id,
+                    );
                     return (
                       <button
-                        key={action.id}
+                        key={notification.id}
                         type="button"
+                        role="menuitem"
                         onClick={() => {
-                          onQuickAdd(action.id);
+                          markNotificationRead(notification.id);
+                          onNavigate(notification.view);
                           closeMenus();
                         }}
-                        className="w-full text-left flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-[#f8efe5] transition-colors cursor-pointer"
+                        className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                       >
-                        <span className="w-8 h-8 rounded-lg bg-[#faece0] text-[#b57a41] flex items-center justify-center shrink-0">
-                          <Icon className="w-4 h-4" />
-                        </span>
+                        <span
+                          className={cn(
+                            "w-2 h-2 rounded-full mt-1.5 shrink-0",
+                            isUnread ? toneStyles[notification.tone] : "bg-[var(--border-default)]",
+                          )}
+                          aria-hidden="true"
+                        />
                         <span className="min-w-0">
-                          <span className="block text-[11px] font-bold text-[#3a281c]">
-                            {action.label}
+                          <span
+                            className={cn(
+                              "block text-[12px] font-semibold",
+                              isUnread
+                                ? "text-[var(--ink-primary)]"
+                                : "text-[var(--ink-muted)]",
+                            )}
+                          >
+                            {notification.title}
                           </span>
-                          <span className="block text-[10px] text-[#6f5a49]">
-                            {action.description}
+                          <span className="block text-[11px] text-[var(--ink-secondary)] leading-snug mt-0.5">
+                            {notification.description}
                           </span>
                         </span>
                       </button>
@@ -306,36 +302,64 @@ export function Topbar({
                 </div>
               )}
             </div>
-          </>
-        )}
+          )}
+        </div>
 
-        {/* User Profile Pill & Logout */}
-        {currentUser && (
-          <div className="flex items-center gap-1.5 sm:gap-2 pl-2 pr-1.5 py-1 rounded-full bg-[#ffffff] border border-[#ede4d8] shadow-2xs">
-            <div className="w-6 h-6 rounded-full bg-[#faece0] text-[#a06839] flex items-center justify-center text-[10.5px] font-bold shrink-0">
-              {currentUser.name.charAt(0).toUpperCase()}
+        {/* Quick Actions */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setNotificationsOpen(false);
+              setQuickActionsOpen((prev) => !prev);
+            }}
+            aria-label="Tambah data cepat"
+            aria-expanded={quickActionsOpen}
+            aria-haspopup="menu"
+            className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3.5 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] hover:bg-[#493B33] transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden sm:inline text-xs font-semibold">Tambah</span>
+          </button>
+
+          {quickActionsOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)] z-50 p-1.5"
+            >
+              <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                Tambah Cepat
+              </p>
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <button
+                    key={action.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onQuickAdd(action.id);
+                      closeMenus();
+                    }}
+                    className="w-full text-left flex items-center gap-2.5 p-2 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] text-[var(--bronze)] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[12px] font-semibold text-[var(--ink-primary)]">
+                        {action.label}
+                      </span>
+                      <span className="block text-[11px] text-[var(--ink-muted)]">
+                        {action.description}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="hidden sm:flex flex-col text-left pr-0.5 leading-tight">
-              <span className="text-xs font-semibold text-[#3a281c] max-w-[100px] truncate">
-                {currentUser.name}
-              </span>
-              <span className="text-[9.5px] text-[#a06839] font-medium truncate max-w-[100px]">
-                {currentUser.role}
-              </span>
-            </div>
-            {onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                title="Keluar dari sesi ini"
-                aria-label="Keluar"
-                className="p-1 rounded-full text-[#8c7a6d] hover:text-[#e11d48] hover:bg-[#fff1f2] transition-colors cursor-pointer shrink-0"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );

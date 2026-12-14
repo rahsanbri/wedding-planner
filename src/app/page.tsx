@@ -1,26 +1,65 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
+import { MobileBottomNav } from "@/components/dashboard/MobileBottomNav";
 import { HeroBanner } from "@/components/dashboard/HeroBanner";
 import { EventCardsGrid } from "@/components/dashboard/EventCardsGrid";
 import { SupportingDashboard } from "@/components/dashboard/SupportingDashboard";
 import { DetailDrawer } from "@/components/dashboard/DetailDrawer";
-import { EventDetailPage } from "@/components/dashboard/EventDetailPage";
-import { BudgetPage } from "@/components/dashboard/BudgetPage";
-import { GuestsPage } from "@/components/dashboard/GuestsPage";
-import { VendorsPage } from "@/components/dashboard/VendorsPage";
-import { ChecklistPage } from "@/components/dashboard/ChecklistPage";
-import { TimelinePage } from "@/components/dashboard/TimelinePage";
-import { SettingsPage } from "@/components/dashboard/SettingsPage";
-import { ReportPage } from "@/components/dashboard/ReportPage";
-import { CommandPalette } from "@/components/dashboard/CommandPalette";
 import { eventsDatabase } from "@/data/weddingEvents";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import { getStoredAuth, saveAuth, clearAuth } from "@/lib/auth";
 import type { AuthUser } from "@/lib/auth";
 import { WeddingAuthGate } from "@/components/auth/WeddingAuthGate";
+
+function PageLoader() {
+  return (
+    <div className="py-12 flex flex-col items-center justify-center gap-3 text-[var(--ink-muted)]">
+      <div className="w-7 h-7 border-2 border-[var(--champagne-soft)] border-t-[var(--bronze)] rounded-full animate-spin" />
+      <span className="text-xs font-medium">Memuat modul...</span>
+    </div>
+  );
+}
+
+// Route-level code splitting for secondary views so initial Dashboard bundle stays fast
+const EventDetailPage = dynamic(
+  () => import("@/components/dashboard/EventDetailPage").then((m) => m.EventDetailPage),
+  { loading: PageLoader },
+);
+const BudgetPage = dynamic(
+  () => import("@/components/dashboard/BudgetPage").then((m) => m.BudgetPage),
+  { loading: PageLoader },
+);
+const GuestsPage = dynamic(
+  () => import("@/components/dashboard/GuestsPage").then((m) => m.GuestsPage),
+  { loading: PageLoader },
+);
+const VendorsPage = dynamic(
+  () => import("@/components/dashboard/VendorsPage").then((m) => m.VendorsPage),
+  { loading: PageLoader },
+);
+const ChecklistPage = dynamic(
+  () => import("@/components/dashboard/ChecklistPage").then((m) => m.ChecklistPage),
+  { loading: PageLoader },
+);
+const TimelinePage = dynamic(
+  () => import("@/components/dashboard/TimelinePage").then((m) => m.TimelinePage),
+  { loading: PageLoader },
+);
+const SettingsPage = dynamic(
+  () => import("@/components/dashboard/SettingsPage").then((m) => m.SettingsPage),
+  { loading: PageLoader },
+);
+const ReportPage = dynamic(
+  () => import("@/components/dashboard/ReportPage").then((m) => m.ReportPage),
+  { loading: PageLoader },
+);
+const CommandPalette = dynamic(
+  () => import("@/components/dashboard/CommandPalette").then((m) => m.CommandPalette),
+);
 
 const supportingViews = [
   "budget",
@@ -32,6 +71,8 @@ const supportingViews = [
   "report",
 ];
 
+const SIDEBAR_COLLAPSED_KEY = "wedding-planner-sidebar-collapsed-v1";
+
 export default function WeddingMasterDashboard() {
   const { data } = useWeddingData();
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getStoredAuth());
@@ -42,14 +83,34 @@ export default function WeddingMasterDashboard() {
   const [activeEventDetailId, setActiveEventDetailId] = useState<string | null>(null);
   const [activeSupportingView, setActiveSupportingView] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickAddView, setQuickAddView] = useState<string | null>(null);
   const [quickAddNonce, setQuickAddNonce] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsAuthChecked(true), 0);
+    const timer = setTimeout(() => {
+      setIsAuthChecked(true);
+      try {
+        setSidebarCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1");
+      } catch {
+        // ignore storage errors
+      }
+    }, 0);
     return () => clearTimeout(timer);
   }, []);
+
+  const handleToggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const handleLogin = (user: AuthUser) => {
     saveAuth(user);
@@ -107,7 +168,8 @@ export default function WeddingMasterDashboard() {
   };
 
   const baseEventData = activeEventDetailId ? eventsDatabase[activeEventDetailId] : null;
-  const eventMeta = activeEventDetailId && data.eventMetas ? data.eventMetas[activeEventDetailId] : null;
+  const eventMeta =
+    activeEventDetailId && data.eventMetas ? data.eventMetas[activeEventDetailId] : null;
   const activeEventData = baseEventData
     ? {
         ...baseEventData,
@@ -129,9 +191,11 @@ export default function WeddingMasterDashboard() {
 
   if (!isAuthChecked) {
     return (
-      <div className="min-h-screen bg-[#fbf7f2] flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-3 border-[#faece0] border-t-[#c98858] rounded-full animate-spin mb-4" />
-        <p className="text-sm font-serif font-semibold text-[#6f5a49]">Memuat Hari Bahagia A&M...</p>
+      <div className="min-h-[100dvh] bg-[var(--bg-canvas)] flex flex-col items-center justify-center p-4">
+        <div className="w-9 h-9 border-2 border-[var(--champagne-soft)] border-t-[var(--bronze)] rounded-full animate-spin mb-3" />
+        <p className="text-sm font-serif font-semibold text-[var(--ink-secondary)]">
+          Memuat Hari Bahagia A&amp;M...
+        </p>
       </div>
     );
   }
@@ -146,28 +210,30 @@ export default function WeddingMasterDashboard() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#fbf7f2] print:block print:h-auto print:overflow-visible">
+    <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg-canvas)] print:block print:h-auto print:overflow-visible">
       <Sidebar
         currentView={currentView}
         onSelectView={handleSelectSidebarView}
         isOpenMobile={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleSidebarCollapse}
         currentUser={currentUser}
         onLogout={handleLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scrollbar print:overflow-visible print:h-auto">
         <Topbar
+          currentView={currentView}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onNavigate={handleSelectSidebarView}
           onQuickAdd={handleQuickAdd}
-          isDashboard={!activeSupportingView && !activeEventDetailId && currentView === "overview"}
           currentUser={currentUser}
           onLogout={handleLogout}
         />
 
-        <main className="px-2.5 sm:px-6 md:px-10 pb-6 sm:pb-8 space-y-3 sm:space-y-5 lg:space-y-6 w-full print:px-0 print:pb-0">
+        <main className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 pt-3.5 sm:pt-4 pb-24 md:pb-8 space-y-4 sm:space-y-5 print:px-0 print:pb-0 print:max-w-none">
           {activeSupportingView === "report" ? (
             <ReportPage
               onBack={() => {
@@ -238,10 +304,8 @@ export default function WeddingMasterDashboard() {
           ) : (
             <>
               <HeroBanner
-                onViewGuestDetail={() => {
-                  setActiveSupportingView("guests");
-                  setCurrentView("guests");
-                }}
+                onNavigate={handleSelectSidebarView}
+                onViewGuestDetail={() => handleSelectSidebarView("guests")}
               />
 
               <section>
@@ -252,18 +316,11 @@ export default function WeddingMasterDashboard() {
                 />
               </section>
 
-              <section className="pt-2">
+              <section>
                 <SupportingDashboard
                   onDetailClick={(section) => {
-                    if (section === "budget") {
-                      setActiveSupportingView("budget");
-                      setCurrentView("budget");
-                    } else if (section === "guests") {
-                      setActiveSupportingView("guests");
-                      setCurrentView("guests");
-                    } else if (section === "rundown") {
-                      setActiveSupportingView("rundown");
-                      setCurrentView("rundown");
+                    if (supportingViews.includes(section)) {
+                      handleSelectSidebarView(section);
                     } else {
                       setSelectedDrawerEventId(section);
                     }
@@ -274,6 +331,12 @@ export default function WeddingMasterDashboard() {
           )}
         </main>
       </div>
+
+      <MobileBottomNav
+        currentView={currentView}
+        onSelectView={handleSelectSidebarView}
+        onOpenMenu={() => setMobileMenuOpen(true)}
+      />
 
       <DetailDrawer
         eventId={selectedDrawerEventId}

@@ -1,11 +1,7 @@
-import React from "react";
-import { 
-  X, 
-  Clock, 
-  CheckCircle2, 
-  FileText,
-  ChevronRight
-} from "lucide-react";
+"use client";
+
+import React, { useEffect } from "react";
+import { X, Clock, CheckCircle2, FileText, ChevronRight } from "lucide-react";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import { eventProgress } from "@/lib/selectors";
 
@@ -15,190 +11,225 @@ interface DetailDrawerProps {
   onOpenEvent?: (eventId: string) => void;
 }
 
-const eventDetailsMap: Record<string, {
-  title: string;
-  category: string;
-  progress: number;
-  date: string;
-  note: string;
-  items: string[];
-}> = {
+const eventDetailsMap: Record<
+  string,
+  {
+    title: string;
+    category: string;
+    date: string;
+    note: string;
+    items: string[];
+  }
+> = {
   gereja: {
     title: "Gereja (Pemberkatan / Nikah)",
     category: "Administrasi & Sakramen",
-    progress: 35,
-    date: "Minggu, 16 Mei 2027 • 09.00 WIB • Gereja Katedral",
-    note: "Penyelidikan kanonik & kursus persiapan perkawinan dijadwalkan",
+    date: "Minggu, 16 Mei 2027 • 09.00 WIB",
+    note: "Penyelidikan kanonik & kursus persiapan perkawinan.",
     items: [
       "Penyelidikan Kanonik dengan Pastor Paroki",
       "Sertifikat Kursus Persiapan Perkawinan (KPP)",
-      "Buku Panduan Misa / Liturgi & Paduan Suara",
-      "Pencatatan Sipil & Saksi Nikah Resmi"
+      "Buku Panduan Misa & Paduan Suara",
+      "Pencatatan Sipil & Saksi Nikah Resmi",
     ],
   },
   prewedding: {
     title: "Pre-Wedding",
     category: "Konsep & Dokumentasi Visual",
-    progress: 75,
-    date: "Sesi Outdoor Bromo & Studio Kencana",
-    note: "Moodboard kostum & jadwal fotografer sudah final",
+    date: "Februari 2027 • Outdoor & Studio",
+    note: "Moodboard kostum & jadwal fotografer.",
     items: [
       "Fitting Gaun Bridal & Jas Groom",
-      "Pengambilan Foto Outdoor Sunrise",
-      "Pemilihan 30 Foto Master Retouch",
-      "Cetak Canvas Display 60x90cm untuk Resepsi"
+      "Sesi Pemotretan Outdoor & Studio",
+      "Pemilihan Foto Master Retouch",
+      "Cetak Display Galeri Resepsi",
     ],
   },
   midodareni: {
     title: "Midodareni",
-    category: "Malam Adat Jawa Sebelum Hari H",
-    progress: 25,
-    date: "Sabtu, 15 Mei 2027 • H-1 Malam • Kediaman Mempelai Wanita",
-    note: "Penyusunan sesaji kembar mayang & serah-serahan keluarga",
+    category: "Malam Adat Jawa",
+    date: "Sabtu, 15 Mei 2027 • 18.30 WIB",
+    note: "Persiapan adat, seserahan, dan koordinasi keluarga.",
     items: [
       "Persiapan Kembar Mayang & Tirto Wening",
-      "Katering Tradisional & Tumpeng Robyong",
-      "Busana Adat Beskap & Kebaya Jumputan",
-      "Pranata Cara (MC Adat Jawa) & Gamelan"
+      "Katering Tradisional & Tumpeng",
+      "Busana Adat Beskap & Kebaya",
+      "Pranata Cara (MC Adat Jawa)",
     ],
   },
   resepsi: {
     title: "Resepsi Pernikahan",
-    category: "Vendor & Operasional Hari H",
-    progress: 50,
-    date: "Minggu, 16 Mei 2027 • 19.00 WIB • Grand Ballroom Hotel Mulia",
-    note: "Pelunasan tahap 2 & konfirmasi 450 undangan",
+    category: "Operasional & Perayaan",
+    date: "Minggu, 16 Mei 2027 • 19.00 WIB",
+    note: "Koordinasi vendor, katering, dan tamu undangan.",
     items: [
       "Layout Dekorasi & Lighting Pelaminan",
-      "Konfirmasi Menu Buffet & Stall Katering",
-      "Briefing 14 Vendor & Tim Wedding Organizer",
-      "Rundown Gladi Resik Jam 16.00 WIB"
+      "Konfirmasi Menu Buffet & Stall",
+      "Briefing Seluruh Vendor & Tim WO",
+      "Gladi Resik Hari-H",
     ],
   },
 };
 
-export function DetailDrawer({ eventId, onClose, onOpenEvent }: DetailDrawerProps) {
+export function DetailDrawer({
+  eventId,
+  onClose,
+  onOpenEvent,
+}: DetailDrawerProps) {
   const { data } = useWeddingData();
+
+  useEffect(() => {
+    if (!eventId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [eventId, onClose]);
 
   if (!eventId) return null;
 
   const baseEvent = eventDetailsMap[eventId] || {
-    title: "Modul Rincian",
-    category: "Master Project",
-    progress: 50,
+    title: "Rincian Acara",
+    category: "Rangkaian Pernikahan",
     date: "16 Mei 2027",
-    note: "Informasi detail modul perencanaan.",
-    items: ["Task A selesai", "Task B in progress", "Task C dijadwalkan"]
+    note: "Ringkasan jadwal dan tugas acara.",
+    items: [],
   };
 
   const meta = data.eventMetas?.[eventId];
   const event = {
     ...baseEvent,
     title: meta?.title || baseEvent.title,
-    date: meta ? `${meta.targetDate} • ${meta.time} • ${meta.location}` : baseEvent.date,
+    date: meta
+      ? [meta.targetDate, meta.time, meta.location].filter(Boolean).join(" • ")
+      : baseEvent.date,
     note: meta?.description || baseEvent.note,
   };
 
   const eventTasks = data.eventTasks[eventId] ?? [];
-  const progress = eventTasks.length > 0 ? eventProgress(eventTasks) : event.progress;
-  const items =
-    eventTasks.length > 0
-      ? eventTasks.slice(0, 4).map((task) => task.title)
-      : event.items;
+  const progress = eventProgress(eventTasks);
+  const completedCount = eventTasks.filter((t) => t.completed).length;
 
   return (
     <>
-      {/* Backdrop */}
-      <div 
+      <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#3a281c]/30 backdrop-blur-xs z-50 transition-opacity print:hidden"
+        aria-hidden="true"
+        className="fixed inset-0 bg-[#362B25]/35 backdrop-blur-[2px] z-50 transition-opacity print:hidden"
       />
 
-      {/* Slide-over Drawer Panel */}
-      <div className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-[#fdfaf7] border-l border-[#ede4d8] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 print:hidden">
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#ede4d8] flex items-center justify-between bg-[#f8f3ec]">
-          <div>
-            <span className="text-[10px] font-bold tracking-wider uppercase text-[#c98858]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Ringkasan ${event.title}`}
+        className="fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 z-50 w-full sm:max-w-md max-h-[88dvh] sm:max-h-none rounded-t-2xl sm:rounded-t-none bg-[var(--bg-canvas)] border-t sm:border-t-0 sm:border-l border-[var(--border-default)] shadow-[var(--shadow-md)] flex flex-col print:hidden"
+      >
+        <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 bg-[var(--bg-sidebar)] rounded-t-2xl sm:rounded-t-none">
+          <div className="min-w-0">
+            <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--bronze)]">
               {event.category}
             </span>
-            <h3 className="text-base font-serif font-bold text-[#3a281c]">
+            <h3 className="font-serif text-xl font-semibold text-[var(--ink-primary)] truncate">
               {event.title}
             </h3>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            aria-label="Tutup detail"
-            className="p-2 rounded-full bg-[#ffffff] text-[#7a6452] hover:text-[#3a281c] border border-[#ede4d8] shadow-xs cursor-pointer"
+            aria-label="Tutup panel ringkasan"
+            className="w-10 h-10 rounded-lg bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-default)] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-6 custom-scrollbar text-xs">
-          {/* Progress Card */}
-          <div className="p-4 rounded-2xl bg-[#ffffff] border border-[#f0e6d8] shadow-xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-[#7a6452] font-medium">Tingkat Kesiapan</span>
-              <span className="text-base font-serif font-bold text-[#c98858]">{progress}%</span>
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar pb-safe">
+          <div className="editorial-card p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                Tingkat Kesiapan
+              </span>
+              <span className="num font-serif text-lg font-semibold text-[var(--bronze)]">
+                {progress}%
+              </span>
             </div>
-            <div className="w-full bg-[#f1e7da] rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full bg-[#c98858] rounded-full transition-all"
+            <div className="w-full bg-[var(--bg-subtle)] rounded-full h-1.5 overflow-hidden">
+              <div
+                className="h-full bg-[var(--sage)] rounded-full transition-all"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#6f5a49] mt-2">
-              Catatan: <strong className="text-[#3a281c]">{event.note}</strong>
+            <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+              {event.note}
             </p>
           </div>
 
-          {/* Schedule */}
-          <div className="space-y-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6f5a49]">
-              Jadwal & Agenda
+          <div className="space-y-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+              Jadwal &amp; Lokasi
             </h4>
-            <div className="p-3.5 rounded-xl bg-[#ffffff] border border-[#f0e6d8] space-y-2">
-              <div className="flex items-center gap-2 text-[#4a382c]">
-                <Clock className="w-3.5 h-3.5 text-[#c98858]" />
-                <span className="font-medium">{event.date}</span>
-              </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-start gap-2.5 text-xs text-[var(--ink-primary)]">
+              <Clock className="w-4 h-4 text-[var(--bronze)] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="leading-snug">{event.date}</span>
             </div>
           </div>
 
-          {/* Checklist */}
           <div className="space-y-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6f5a49]">
-              Milestones Terjadwal
-            </h4>
-            <div className="space-y-2">
-              {items.map((item, idx) => (
-                <div 
-                  key={idx}
-                  className="p-3 rounded-xl bg-[#ffffff] border border-[#f0e6d8] flex items-center justify-between text-xs hover:border-[#dfc8b4] transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#789d6e]" />
-                    <span className="text-[#3a281c] font-medium">{item}</span>
+            <div className="flex items-center justify-between">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                Daftar Tugas ({completedCount}/{eventTasks.length})
+              </h4>
+            </div>
+            {eventTasks.length === 0 ? (
+              <p className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-dashed border-[var(--border-champagne)] text-xs text-[var(--ink-muted)]">
+                Belum ada tugas tercatat untuk acara ini. Buka halaman detail untuk menambahkan tugas pertama.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {eventTasks.slice(0, 5).map((task) => (
+                  <div
+                    key={task.id}
+                    className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CheckCircle2
+                        className={
+                          task.completed
+                            ? "w-4 h-4 text-[var(--sage)] shrink-0"
+                            : "w-4 h-4 text-[var(--champagne)] shrink-0"
+                        }
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={
+                          task.completed
+                            ? "line-through text-[var(--ink-muted)] truncate"
+                            : "text-[var(--ink-primary)] font-medium truncate"
+                        }
+                      >
+                        {task.title}
+                      </span>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#bfaea0]" />
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
+        </div>
 
-          {/* Action Button */}
+        <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-safe">
           <button
             type="button"
             onClick={() => {
               if (eventId && onOpenEvent) onOpenEvent(eventId);
             }}
-            className="w-full py-3 rounded-xl bg-[#c98858] text-[#ffffff] font-semibold text-xs shadow-md shadow-[#c98858]/20 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[var(--espresso)] text-[var(--bg-canvas)] font-semibold text-xs hover:bg-[#493B33] transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
-            <FileText className="w-4 h-4" />
-            <span>Buka Detail Lengkap</span>
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            <span>Buka Halaman Lengkap</span>
           </button>
         </div>
       </div>

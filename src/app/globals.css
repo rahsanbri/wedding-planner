@@ -1,36 +1,92 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, serif;
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --color-ivory: #F8F5EF;
+  --color-linen: #F2ECE2;
+  --color-champagne: #D8BFA0;
+  --color-rose-taupe: #B99587;
+  --color-sage: #879682;
+  --color-espresso: #362B25;
 }
 
 :root {
-  --background: #fbf7f2;
-  --foreground: #3a281c;
+  /* Core Surfaces */
+  --bg-canvas: #F8F5EF;
+  --bg-subtle: #F2ECE2;
+  --bg-sidebar: #F4EFE6;
+  --bg-surface: #FFFFFF;
+  --bg-surface-warm: #FCFBF8;
+  --bg-glass: rgba(255, 253, 249, 0.78);
+  --bg-glass-strong: rgba(255, 253, 249, 0.90);
 
-  --sidebar-bg: #f8f3ec;
-  --sidebar-border: #ede4d8;
+  /* Brand & Accents */
+  --espresso: #362B25;
+  --champagne: #D8BFA0;
+  --champagne-soft: #EFE4D4;
+  --rose-taupe: #B99587;
+  --rose-taupe-soft: #F3E9E4;
+  --rose-taupe-ink: #7D5749;
+  --sage: #879682;
+  --sage-soft: #EAF0E8;
+  --sage-ink: #475B43;
+  --bronze: #8C5E3C;
+  --bronze-hover: #764D30;
 
-  --card: #ffffff;
-  --card-border: #f1e7da;
+  /* Ink Hierarchy (WCAG 2.2 AA+ on Ivory & White) */
+  --ink-primary: #362B25;
+  --ink-secondary: #5E4E45;
+  --ink-muted: #736358;
 
-  --accent-gold: #c98858;
-  --accent-dark: #3a281c;
-  --accent-muted: #8c7a6d;
+  /* Semantic Status (Muted Editorial Tones) */
+  --status-success-bg: #ECF2EA;
+  --status-success-border: #CDDCCA;
+  --status-success-ink: #3E583B;
+  --status-warning-bg: #FBF3E4;
+  --status-warning-border: #E8D2AA;
+  --status-warning-ink: #825317;
+  --status-danger-bg: #FBECEF;
+  --status-danger-border: #EBC8CE;
+  --status-danger-ink: #99323B;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(54, 43, 37, 0.08);
+  --border-default: rgba(54, 43, 37, 0.13);
+  --border-champagne: rgba(216, 191, 160, 0.62);
+
+  /* Radii (crisp architectural scale — avoids pill bloat) */
+  --radius-card: 0.875rem; /* 14px */
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(54, 43, 37, 0.04);
+  --shadow-sm: 0 4px 16px -4px rgba(54, 43, 37, 0.06), 0 1px 2px rgba(54, 43, 37, 0.04);
+  --shadow-md: 0 12px 32px -8px rgba(54, 43, 37, 0.10), 0 2px 6px rgba(54, 43, 37, 0.04);
+  --shadow-glass: 0 8px 28px -6px rgba(54, 43, 37, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 @layer base {
-  body {
-    background-color: #fbf7f2;
-    color: #3a281c;
-    font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    text-rendering: optimizeLegibility;
   }
 
-  :where(button, a, input, select, textarea):focus-visible {
-    outline: 2px solid #c98858;
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--bronze);
     outline-offset: 2px;
   }
 
@@ -48,12 +104,16 @@
   @media print {
     body {
       background: #ffffff !important;
-      color: #000000 !important;
+      color: #111111 !important;
     }
 
-    .soft-card {
+    .soft-card,
+    .editorial-card,
+    .glass-panel,
+    .glass-card {
       box-shadow: none !important;
-      border-color: #d9d9d9 !important;
+      backdrop-filter: none !important;
+      border-color: #d6cfc7 !important;
       background: #ffffff !important;
     }
 
@@ -63,31 +123,108 @@
   }
 }
 
-/* Compact, crisp card styling */
-.soft-card {
-  background: #ffffff;
-  border: 1px solid #f1e7da;
-  border-radius: 1.125rem; /* 18px */
-  box-shadow: 0 2px 10px -2px rgba(140, 85, 48, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+@layer components {
+  /* Lining tabular figures for Cormorant Garamond & Manrope currency/counts */
+  .num {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+  }
+
+  /* Editorial primary surface (opaque, crisp, fast scrolling) */
+  .editorial-card,
+  .soft-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  .editorial-card-interactive:hover {
+    border-color: var(--border-champagne);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Selective Refined Glassmorphism (used purposefully on layered surfaces & overlays) */
+  .glass-panel {
+    background-color: var(--bg-glass);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+  }
+
+  .glass-card {
+    background-color: var(--bg-glass-strong);
+    border: 1px solid var(--border-champagne);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+
+  /* Performance restraint on smaller touch devices & fallback when backdrop-filter unsupported */
+  @media (max-width: 767px) {
+    .glass-panel {
+      background-color: rgba(255, 253, 249, 0.90);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .glass-card {
+      background-color: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-panel,
+    .glass-card {
+      background-color: var(--bg-surface-warm);
+    }
+  }
+
+  /* Unified form input styling (overridable by Tailwind utilities) */
+  .field-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--bg-surface-warm);
+    border: 1px solid var(--border-default);
+    color: var(--ink-primary);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--bronze);
+    background-color: var(--bg-surface);
+  }
+
+  .field-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  /* Safe area helpers for mobile Android/iOS browsers */
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
 }
 
-.soft-card:hover {
-  border-color: #e5cdb8;
-  box-shadow: 0 6px 18px -3px rgba(140, 85, 48, 0.08);
-}
-
-/* Custom delicate scrollbar */
+/* Subtle custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
+  height: 5px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #e2d5c5;
+  background: rgba(54, 43, 37, 0.16);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #c98858;
+  background: var(--bronze);
 }

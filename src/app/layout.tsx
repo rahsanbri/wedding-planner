@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { WeddingDataProvider } from "@/components/providers/WeddingDataProvider";
 
@@ -7,27 +7,29 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#fbf7f2",
+  viewportFit: "cover",
+  themeColor: "#F8F5EF",
 };
 
-const playfair = Playfair_Display({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-playfair",
+  variable: "--font-cormorant",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-manrope",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Our Wedding: Perjalanan Menuju Hari Bahagia",
-  description: "Master Wedding Project Dashboard - Plan, Organize, Celebrate",
+  title: "Wedding Planner A&M — Hari Bahagia",
+  description:
+    "Pusat perencanaan pernikahan personal A&M — anggaran, tamu, vendor, checklist, dan rangkaian acara.",
 };
 
 export default function RootLayout({
@@ -38,9 +40,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`h-full antialiased ${playfair.variable} ${jakarta.variable}`}
+      className={`h-full antialiased ${cormorant.variable} ${manrope.variable}`}
     >
-      <body className="min-h-full flex flex-col bg-[#fbf7f2] text-[#3a281c] text-sm antialiased">
+      <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] text-[14px] leading-relaxed antialiased selection:bg-[var(--champagne-soft)] selection:text-[var(--ink-primary)]">
         <WeddingDataProvider>{children}</WeddingDataProvider>
       </body>
     </html>

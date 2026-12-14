@@ -1,18 +1,31 @@
-import React, { useEffect, useState } from "react";
-import { Calendar, Users, Wallet } from "lucide-react";
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  Briefcase,
+  Calendar,
+  CheckSquare,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import {
   budgetSummary,
+  checklistSummary,
   countdownDays,
+  formatCompactRupiah,
   formatRupiah,
+  formatWeddingDate,
   guestSummary,
 } from "@/lib/selectors";
 
 interface HeroBannerProps {
+  onNavigate?: (view: string) => void;
   onViewGuestDetail?: () => void;
 }
 
-export function HeroBanner({ onViewGuestDetail }: HeroBannerProps) {
+export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
   const { data } = useWeddingData();
   const targetDate = data.settings.targetDate;
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
@@ -24,106 +37,250 @@ export function HeroBanner({ onViewGuestDetail }: HeroBannerProps) {
     return () => clearTimeout(timer);
   }, [targetDate]);
 
-  const budget = budgetSummary(data.budgetItems);
-  const guests = guestSummary(data.guests);
+  const metrics = useMemo(() => {
+    const budget = budgetSummary(data.budgetItems);
+    const guests = guestSummary(data.guests);
+    const checklist = checklistSummary(data.checklist);
+
+    const eventTaskList = Object.values(data.eventTasks).flat();
+    const totalTasks = checklist.total + eventTaskList.length;
+    const completedTasks =
+      checklist.completed + eventTaskList.filter((t) => t.completed).length;
+    const overallPercent =
+      totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+    const nextMilestone = data.timeline.find((m) => m.status !== "completed");
+
+    return {
+      budget,
+      guests,
+      checklist,
+      totalTasks,
+      completedTasks,
+      overallPercent,
+      nextMilestone,
+    };
+  }, [data]);
+
+  const navigate = (view: string) => {
+    if (view === "guests" && !onNavigate && onViewGuestDetail) {
+      onViewGuestDetail();
+      return;
+    }
+    onNavigate?.(view);
+  };
 
   return (
-    <div className="relative rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 md:p-8 lg:p-9 xl:p-10 lg:min-h-[210px] xl:min-h-[235px] flex flex-col justify-center overflow-hidden bg-gradient-to-r from-[#faece1] via-[#f8e4d6] to-[#f4dccb] border border-[#ecd5c3] shadow-xs select-none">
-      {/* Decorative Floral Background on the right side */}
-      <div 
-        className="absolute top-0 right-0 bottom-0 w-1/2 md:w-2/5 lg:w-1/2 xl:w-2/5 bg-cover bg-right bg-no-repeat opacity-40 lg:opacity-55 pointer-events-none mix-blend-multiply hidden md:block"
-        style={{ backgroundImage: `url('/hero-floral-right.jpg')` }}
-      />
-      {/* Gradient Wash */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#faece1] via-[#faece1]/85 to-transparent pointer-events-none" />
+    <div className="space-y-3 sm:space-y-4">
+      {/* Primary Editorial Overview Banner — Compact, Natural Imagery, Selective Glass */}
+      <section
+        aria-label="Ringkasan Pernikahan A&M"
+        className="relative rounded-2xl overflow-hidden border border-[var(--border-champagne)] bg-[#F5EFE6] shadow-[var(--shadow-sm)]"
+      >
+        {/* Clean bespoke botanical sunlit background (no baked-in text/cards) */}
+        <div
+          className="absolute inset-0 bg-cover bg-right bg-no-repeat opacity-85 pointer-events-none"
+          style={{ backgroundImage: `url('/editorial-botanical-hero.webp')` }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#F8F5EF] via-[#F8F5EF]/88 to-[#F8F5EF]/20 pointer-events-none"
+          aria-hidden="true"
+        />
 
-      <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-6 lg:gap-8">
-        {/* Left Side: Headline & Tag */}
-        <div className="space-y-1 sm:space-y-2 lg:space-y-3 max-w-xl xl:max-w-2xl">
-          <div className="flex items-center gap-2">
-            <span className="inline-block px-2 py-0.5 sm:px-3 sm:py-1 lg:px-3.5 lg:py-1.5 rounded-full bg-[#f1dac7] text-[#7a4825] text-[10px] sm:text-xs lg:text-[13px] font-bold tracking-wide border border-[#e2c5ad]">
-              Wedding Dashboard
-            </span>
-            <span className="text-[11px] text-[#8c6543] font-serif italic hidden xs:inline sm:hidden">
-              16 Mei 2027
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-[40px] font-serif font-bold text-[#3a281c] leading-tight">
-            Our Wedding <span className="font-medium text-[#995c32]">: Hari Bahagia A&M</span>
-          </h1>
-          <p className="text-[11px] sm:text-sm lg:text-base xl:text-lg text-[#7a6452] leading-relaxed hidden sm:block">
-            Mari wujudkan hari istimewa dengan penuh cinta dan persiapan terbaik.
-          </p>
-        </div>
-
-        {/* Right Side: 3 White Pill / Metric Cards (3-col compact row on mobile, 3-col on tablet/desktop) */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3.5 lg:gap-4 xl:gap-5 w-full xl:w-auto shrink-0">
-          {/* Card 1: Hitung Mundur */}
-          <div className="bg-[#ffffff]/95 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 xl:p-5 shadow-xs border border-[#ecd9c8] flex flex-col justify-between lg:min-w-[155px] xl:min-w-[175px]">
-            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] lg:text-xs uppercase font-bold tracking-wider text-[#6f5a49]">
-              <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4 text-[#b07d57] shrink-0" />
-              <span className="truncate">Hari H</span>
-            </div>
-            <div className="my-1 sm:my-2 lg:my-2.5">
-              <span className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-[#3a281c]">{daysLeft ?? "—"}</span>
-              <span className="text-[10px] sm:text-xs lg:text-sm text-[#6f5a49] ml-1">Hari</span>
-            </div>
-            <p className="text-[9.5px] sm:text-xs lg:text-xs text-[#8c6b4f] truncate hidden xs:block">Menuju Hari H</p>
-          </div>
-
-          {/* Card 2: Target Tamu */}
-          <div className="bg-[#ffffff]/95 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 xl:p-5 shadow-xs border border-[#ecd9c8] flex flex-col justify-between lg:min-w-[155px] xl:min-w-[175px]">
-            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] lg:text-xs uppercase font-bold tracking-wider text-[#6f5a49]">
-              <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4 text-[#b07d57] shrink-0" />
-              <span className="truncate">Tamu</span>
-            </div>
-            <div className="my-1 sm:my-2 lg:my-2.5">
-              <span className="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-serif font-bold text-[#3a281c]">
-                {data.settings.guestTarget}
-              </span>
-              <span className="text-[10px] sm:text-xs lg:text-sm text-[#6f5a49] ml-1">Pax</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-[9.5px] sm:text-[10.5px] lg:text-xs text-[#789d6e] font-semibold truncate">
-                {guests.confirmed} Hadir
-              </p>
-              {onViewGuestDetail && (
-                <button 
-                  onClick={onViewGuestDetail}
-                  aria-label="Lihat detail tamu"
-                  className="text-[10px] sm:text-xs lg:text-xs text-[#b07d57] font-semibold hover:underline hidden sm:inline cursor-pointer"
-                >
-                  Detail →
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Card 3: Total Anggaran */}
-          <div className="bg-[#ffffff]/95 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 xl:p-5 shadow-xs border border-[#ecd9c8] flex flex-col justify-between lg:min-w-[155px] xl:min-w-[175px]">
-            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] lg:text-xs uppercase font-bold tracking-wider text-[#6f5a49]">
-              <Wallet className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4 text-[#b07d57] shrink-0" />
-              <span className="truncate">Anggaran</span>
-            </div>
-            <div className="my-1 sm:my-2 lg:my-2.5">
-              <span className="text-xs sm:text-sm lg:text-base xl:text-lg font-serif font-bold text-[#3a281c] truncate block">
-                {formatRupiah(budget.totalEstimated)}
+        <div className="relative z-10 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Left: Personal Editorial Heading + Inline Overall Readiness */}
+          <div className="min-w-0 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bronze)]">
+              <span>Our Wedding • A &amp; M</span>
+              <span className="text-[var(--champagne)]" aria-hidden="true">•</span>
+              <span className="text-[var(--ink-secondary)] tracking-[0.06em] normal-case font-medium">
+                {formatWeddingDate(targetDate)}
               </span>
             </div>
-            <div>
-              <div className="w-full bg-[#f0e4d7] rounded-full h-1 sm:h-1.5 lg:h-2 overflow-hidden">
+
+            <h1 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-semibold text-[var(--ink-primary)] leading-[1.12] tracking-tight mt-1">
+              Hari Bahagia A&amp;M
+            </h1>
+
+            {/* Compact Overall Preparation Progress */}
+            <div className="mt-2.5 flex items-center gap-3 max-w-md">
+              <div className="flex-1 h-1.5 rounded-full bg-[#362B25]/10 overflow-hidden">
                 <div
-                  className="bg-[#789d6e] h-full rounded-full"
-                  style={{ width: `${budget.percentPaid}%` }}
+                  className="h-full rounded-full bg-[var(--sage)] transition-all duration-500"
+                  style={{ width: `${metrics.overallPercent}%` }}
                 />
               </div>
-              <p className="text-[9px] sm:text-[10px] lg:text-[11px] text-[#789d6e] font-semibold mt-0.5 sm:mt-1 truncate">
-                {budget.percentPaid}% Lunas
-              </p>
+              <span className="num text-[11.5px] font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
+                {metrics.completedTasks}/{metrics.totalTasks} tugas ({metrics.overallPercent}%)
+              </span>
             </div>
           </div>
+
+          {/* Right: Selective Frosted Glass Plaques (Countdown + Next Focus) */}
+          <div className="flex items-stretch gap-2.5 sm:gap-3 shrink-0">
+            <div className="glass-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-center min-w-[122px] sm:min-w-[144px]">
+              <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                <Calendar className="w-3.5 h-3.5 text-[var(--bronze)] shrink-0" aria-hidden="true" />
+                <span>Hitung Mundur</span>
+              </div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="num font-serif text-[26px] sm:text-[30px] font-semibold text-[var(--ink-primary)] leading-none">
+                  {daysLeft ?? "—"}
+                </span>
+                <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                  Hari lagi
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("checklist")}
+              className="glass-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-center text-left min-w-[132px] sm:min-w-[154px] hover:border-[var(--bronze)] transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                <span>Kesiapan</span>
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 text-[var(--bronze)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="num font-serif text-[26px] sm:text-[30px] font-semibold text-[var(--sage-ink)] leading-none">
+                  {metrics.overallPercent}%
+                </span>
+                <span className="text-[11px] font-medium text-[var(--ink-secondary)] truncate">
+                  Selesai
+                </span>
+              </div>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Secondary Area: 4 Compact Key Metric Strip (Real Data, Clickable Navigation) */}
+      <section aria-label="Metrik Utama Pernikahan" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        {/* KPI 1: Anggaran */}
+        <button
+          type="button"
+          onClick={() => navigate("budget")}
+          className="editorial-card editorial-card-interactive p-3.5 text-left flex flex-col justify-between cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              Anggaran
+            </span>
+            <Wallet className="w-4 h-4 text-[var(--bronze)] shrink-0" aria-hidden="true" />
+          </div>
+          <p
+            className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5 truncate"
+            title={formatRupiah(metrics.budget.totalEstimated)}
+          >
+            {formatCompactRupiah(metrics.budget.totalEstimated)}
+          </p>
+          <div className="mt-2 space-y-1">
+            <div className="h-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--sage)]"
+                style={{ width: `${metrics.budget.percentPaid}%` }}
+              />
+            </div>
+            <p className="num text-[11px] text-[var(--ink-secondary)] truncate">
+              <span className="font-semibold text-[var(--sage-ink)]">
+                {metrics.budget.percentPaid}% lunas
+              </span>
+              {" • "}sisa {formatCompactRupiah(metrics.budget.remaining)}
+            </p>
+          </div>
+        </button>
+
+        {/* KPI 2: Tamu & RSVP */}
+        <button
+          type="button"
+          onClick={() => navigate("guests")}
+          className="editorial-card editorial-card-interactive p-3.5 text-left flex flex-col justify-between cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              Tamu &amp; RSVP
+            </span>
+            <Users className="w-4 h-4 text-[var(--sage-ink)] shrink-0" aria-hidden="true" />
+          </div>
+          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+            {metrics.guests.confirmed}{" "}
+            <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
+              / {data.settings.guestTarget} pax
+            </span>
+          </p>
+          <p className="num text-[11px] text-[var(--ink-secondary)] mt-2 truncate">
+            {metrics.guests.totalInvitations > 0
+              ? `${metrics.guests.percentConfirmed}% hadir • ${metrics.guests.pending} menunggu`
+              : `Target ${data.settings.guestTarget} pax • belum terdata`}
+          </p>
+        </button>
+
+        {/* KPI 3: Master Checklist */}
+        <button
+          type="button"
+          onClick={() => navigate("checklist")}
+          className="editorial-card editorial-card-interactive p-3.5 text-left flex flex-col justify-between cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              Checklist
+            </span>
+            <CheckSquare className="w-4 h-4 text-[var(--rose-taupe-ink)] shrink-0" aria-hidden="true" />
+          </div>
+          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+            {metrics.checklist.completed}{" "}
+            <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
+              / {metrics.checklist.total} tugas
+            </span>
+          </p>
+          <div className="mt-2 space-y-1">
+            <div className="h-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--rose-taupe)]"
+                style={{ width: `${metrics.checklist.percent}%` }}
+              />
+            </div>
+            <p className="num text-[11px] text-[var(--ink-secondary)] truncate">
+              {metrics.checklist.total - metrics.checklist.completed} tugas tersisa
+            </p>
+          </div>
+        </button>
+
+        {/* KPI 4: Vendor & Agenda */}
+        <button
+          type="button"
+          onClick={() => navigate(data.vendors.length > 0 ? "vendors" : "rundown")}
+          className="editorial-card editorial-card-interactive p-3.5 text-left flex flex-col justify-between cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              Vendor &amp; Agenda
+            </span>
+            <Briefcase className="w-4 h-4 text-[var(--bronze)] shrink-0" aria-hidden="true" />
+          </div>
+          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+            {data.vendors.length}{" "}
+            <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
+              mitra
+            </span>
+            <span className="mx-1.5 text-[var(--champagne)]">·</span>
+            {data.timeline.length}{" "}
+            <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
+              agenda
+            </span>
+          </p>
+          <p className="text-[11px] text-[var(--ink-secondary)] mt-2 truncate">
+            {metrics.nextMilestone
+              ? `Berikutnya: ${metrics.nextMilestone.title}`
+              : "Kelola mitra & jadwal timeline"}
+          </p>
+        </button>
+      </section>
     </div>
   );
 }

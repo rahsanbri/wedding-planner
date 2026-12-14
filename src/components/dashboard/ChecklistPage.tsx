@@ -1,32 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
-import { 
-  ArrowLeft, 
-  CheckCircle2, 
-  Circle, 
-  Plus, 
-  Trash2, 
-  Edit3, 
-  Check, 
-  X, 
+import {
+  CheckCircle2,
+  Circle,
+  Plus,
+  Trash2,
+  Edit3,
+  Check,
+  X,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
   List,
-  LayoutGrid
+  LayoutGrid,
+  CheckSquare,
 } from "lucide-react";
 import { MasterChecklistItem } from "@/data/checklistAndMoodboardData";
 import { cn, createId } from "@/lib/utils";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import { checklistSummary, groupChecklistByPhase } from "@/lib/selectors";
+import {
+  EmptyState,
+  PageHeader,
+  StatusBadge,
+} from "@/components/ui/Primitives";
 
 interface ChecklistPageProps {
   onBack: () => void;
   initialShowAddForm?: boolean;
 }
 
-type ChecklistSortField = "title" | "phase" | "pillar" | "dueDate" | "priority" | "completed";
+type ChecklistSortField =
+  | "title"
+  | "phase"
+  | "pillar"
+  | "dueDate"
+  | "priority"
+  | "completed";
 type SortOrder = "asc" | "desc";
 
 const kanbanPhases: {
@@ -40,7 +51,10 @@ const kanbanPhases: {
   { id: "H-7 s/d Hari-H", label: "H-7 s/d Hari-H", short: "Eksekusi Akhir" },
 ];
 
-export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistPageProps) {
+export function ChecklistPage({
+  onBack,
+  initialShowAddForm = false,
+}: ChecklistPageProps) {
   const { data, setChecklist } = useWeddingData();
   const items = data.checklist;
   const [selectedPhase, setSelectedPhase] = useState<string>("all");
@@ -52,27 +66,28 @@ export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistP
     MasterChecklistItem["phase"] | null
   >(null);
 
-  // Sorting
   const [sortField, setSortField] = useState<ChecklistSortField>("phase");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
-  // Add Item State
   const [newTitle, setNewTitle] = useState("");
-  const [newPhase, setNewPhase] = useState<MasterChecklistItem["phase"]>("H-90 s/d H-60");
-  const [newPillar, setNewPillar] = useState<MasterChecklistItem["pillar"]>("Resepsi");
+  const [newPhase, setNewPhase] =
+    useState<MasterChecklistItem["phase"]>("H-90 s/d H-60");
+  const [newPillar, setNewPillar] =
+    useState<MasterChecklistItem["pillar"]>("Resepsi");
   const [newPic, setNewPic] = useState("Lead WO");
-  const [newPriority, setNewPriority] = useState<MasterChecklistItem["priority"]>("high");
+  const [newPriority, setNewPriority] =
+    useState<MasterChecklistItem["priority"]>("high");
   const [newDueDate, setNewDueDate] = useState("Oktober 2026");
 
-  // Edit State
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
-  const [editPhase, setEditPhase] = useState<MasterChecklistItem["phase"]>("H-90 s/d H-60");
-  const [editPillar, setEditPillar] = useState<MasterChecklistItem["pillar"]>("Resepsi");
+  const [editPhase, setEditPhase] =
+    useState<MasterChecklistItem["phase"]>("H-90 s/d H-60");
+  const [editPillar, setEditPillar] =
+    useState<MasterChecklistItem["pillar"]>("Resepsi");
   const [editPic, setEditPic] = useState("");
   const [editDueDate, setEditDueDate] = useState("");
 
-  // Calculations
   const {
     total: totalTasks,
     completed: completedTasks,
@@ -81,7 +96,9 @@ export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistP
 
   const handleToggle = (id: string) => {
     setChecklist((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, completed: !item.completed } : item))
+      prev.map((item) =>
+        item.id === id ? { ...item, completed: !item.completed } : item,
+      ),
     );
   };
 
@@ -109,7 +126,7 @@ export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistP
       dueDate: newDueDate.trim() || "Menyesuaikan",
     };
 
-    setChecklist((previous) => [newItem, ...previous]);
+    setChecklist((prev) => [newItem, ...prev]);
     setNewTitle("");
     setShowAddForm(false);
   };
@@ -137,8 +154,8 @@ export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistP
               pic: editPic.trim() || item.pic,
               dueDate: editDueDate.trim() || item.dueDate,
             }
-          : item
-      )
+          : item,
+      ),
     );
     setEditingId(null);
   };
@@ -150,736 +167,791 @@ export function ChecklistPage({ onBack, initialShowAddForm = false }: ChecklistP
     }
   };
 
+  const handleMovePhase = (id: string, phase: MasterChecklistItem["phase"]) => {
+    setChecklist((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, phase } : item)),
+    );
+  };
+
   const filteredAndSortedItems = [...items]
     .filter((item) => {
       const matchPhase = selectedPhase === "all" || item.phase === selectedPhase;
-      const matchPillar = selectedPillar === "all" || item.pillar === selectedPillar;
+      const matchPillar =
+        selectedPillar === "all" || item.pillar === selectedPillar;
       return matchPhase && matchPillar;
     })
     .sort((a, b) => {
       const valA: string | boolean = a[sortField];
       const valB: string | boolean = b[sortField];
-
       if (typeof valA === "boolean") {
-        return sortOrder === "asc" ? (valA === valB ? 0 : valA ? -1 : 1) : (valA === valB ? 0 : valA ? 1 : -1);
+        return sortOrder === "asc"
+          ? valA === valB
+            ? 0
+            : valA
+              ? -1
+              : 1
+          : valA === valB
+            ? 0
+            : valA
+              ? 1
+              : -1;
       }
       if (typeof valA === "string") {
-        const compareRes = valA.localeCompare(valB as string);
-        return sortOrder === "asc" ? compareRes : -compareRes;
+        const res = valA.localeCompare(valB as string);
+        return sortOrder === "asc" ? res : -res;
       }
       return 0;
     });
 
   const groupedItems = groupChecklistByPhase(filteredAndSortedItems);
 
-  const handleMovePhase = (id: string, phase: MasterChecklistItem["phase"]) => {
-    setChecklist((previous) =>
-      previous.map((item) => (item.id === id ? { ...item, phase } : item)),
-    );
-  };
-
   const renderSortIcon = (field: ChecklistSortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3 h-3 text-[#bfaea0] ml-1 opacity-70 group-hover:opacity-100" />;
+      return (
+        <ArrowUpDown className="w-3 h-3 text-[var(--ink-muted)] ml-1 opacity-60 group-hover:opacity-100" />
+      );
     }
     return sortOrder === "asc" ? (
-      <ArrowUp className="w-3 h-3 text-[#c98858] ml-1" />
+      <ArrowUp className="w-3 h-3 text-[var(--bronze)] ml-1" />
     ) : (
-      <ArrowDown className="w-3 h-3 text-[#c98858] ml-1" />
+      <ArrowDown className="w-3 h-3 text-[var(--bronze)] ml-1" />
     );
   };
 
   return (
-    <div className="space-y-3.5 sm:space-y-6 pb-8 sm:pb-12 w-full animate-in fade-in duration-300">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-[#ede4d8] gap-2">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-xs font-bold text-[#805030] hover:text-[#3a281c] bg-[#ffffff] px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-[#ede4d8] shadow-2xs hover:bg-[#faf5ef] transition-colors w-fit cursor-pointer shrink-0"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span className="hidden xs:inline">Kembali</span>
-          <span className="hidden sm:inline">ke Dashboard</span>
-        </button>
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader
+        eyebrow="Manajemen Tugas"
+        title="Master Checklist"
+        subtitle="Pantau seluruh to-do list lintas fase dari H-180 hingga malam resepsi."
+        onBack={onBack}
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowAddForm((v) => !v)}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Tambah Tugas</span>
+          </button>
+        }
+      />
 
-        <div className="text-xs text-[#6f5a49] shrink-0">
-          <span className="hidden sm:inline">Selesai: </span>
-          <strong className="text-[#789d6e] font-bold bg-green-50/80 px-2 py-0.5 rounded-md border border-green-200 text-[11px] sm:text-xs">
-            {completedTasks}/{totalTasks} ({progressPercent}%)
-          </strong>
-        </div>
-      </div>
-
-      {/* Progress Card */}
-      <div className="soft-card p-3.5 sm:p-6 bg-gradient-to-r from-[#faece1] via-[#f8e4d6] to-[#f4dccb] border border-[#ecd5c3]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div>
-            <span className="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[#7a4825]">
-              Master Checklist Seluruh Persiapan
+      {/* Compact Phase Readiness Strip */}
+      <div className="editorial-card p-4 bg-[var(--bg-surface-warm)] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="num font-serif text-2xl font-semibold text-[var(--ink-primary)]">
+              {progressPercent}%
             </span>
-            <h2 className="text-lg sm:text-2xl font-serif font-bold text-[#3a281c] mt-0.5">
-              Timeline Eksekusi Pernikahan
-            </h2>
-            <p className="text-[11px] sm:text-xs text-[#7a6452] mt-0.5 hidden sm:block">
-              Memantau to-do list dari masa H-180 hingga saat gladi resik dan malam resepsi.
-            </p>
+            <span className="text-xs text-[var(--ink-secondary)]">
+              <strong className="num text-[var(--ink-primary)]">
+                {completedTasks}/{totalTasks}
+              </strong>{" "}
+              tugas selesai
+            </span>
           </div>
-
-          <div className="bg-[#ffffff]/90 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#ecd9c8] text-center min-w-[130px] sm:min-w-[150px] self-start sm:self-auto flex sm:flex-col items-center justify-between sm:justify-center gap-3 sm:gap-0 w-full sm:w-auto">
-            <span className="text-[9.5px] sm:text-[10px] uppercase font-bold text-[#6f5a49]">Kesiapan</span>
-            <p className="text-lg sm:text-2xl font-serif font-bold text-[#3a281c] sm:mt-0.5">{progressPercent}%</p>
-            <div className="w-24 sm:w-full bg-[#f1e7da] rounded-full h-1.5 overflow-hidden sm:mt-1.5">
-              <div className="bg-[#789d6e] h-full rounded-full" style={{ width: `${progressPercent}%` }} />
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto">
+            {kanbanPhases.map((phase) => {
+              const phaseAll = items.filter((i) => i.phase === phase.id);
+              const done = phaseAll.filter((i) => i.completed).length;
+              return (
+                <button
+                  key={phase.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedPhase(selectedPhase === phase.id ? "all" : phase.id)
+                  }
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-lg border text-left transition-colors cursor-pointer",
+                    selectedPhase === phase.id
+                      ? "bg-[var(--espresso)] text-[var(--bg-canvas)] border-[var(--espresso)]"
+                      : "bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--champagne)]",
+                  )}
+                >
+                  <p className="text-[10.5px] font-semibold truncate">{phase.short}</p>
+                  <p
+                    className={cn(
+                      "num text-[10px]",
+                      selectedPhase === phase.id
+                        ? "text-[var(--champagne)]"
+                        : "text-[var(--ink-muted)]",
+                    )}
+                  >
+                    {done}/{phaseAll.length} selesai
+                  </p>
+                </button>
+              );
+            })}
           </div>
+        </div>
+        <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-[var(--sage)] transition-all duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
         </div>
       </div>
 
-      {/* Main Checklist Card */}
-      <div className="soft-card p-3 sm:p-6 space-y-3 sm:space-y-4">
-        {/* Filter and Add */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 border-b border-[#f0e6d8] pb-3 sm:pb-4">
+      {/* Add Form */}
+      {showAddForm && (
+        <form
+          onSubmit={handleAddItem}
+          className="editorial-card p-4 sm:p-5 bg-[var(--bg-surface-warm)] space-y-3"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-primary)]">
+              Tambah Item Checklist Baru
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              aria-label="Tutup form"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Deskripsi tugas (contoh: Finalisasi seating VIP)"
+              className="field-input md:col-span-2"
+              required
+              autoFocus
+            />
+            <select
+              value={newPhase}
+              onChange={(e) =>
+                setNewPhase(e.target.value as MasterChecklistItem["phase"])
+              }
+              aria-label="Fase waktu"
+              className="field-input"
+            >
+              {kanbanPhases.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <select
+              value={newPillar}
+              onChange={(e) =>
+                setNewPillar(e.target.value as MasterChecklistItem["pillar"])
+              }
+              aria-label="Pilar acara"
+              className="field-input"
+            >
+              <option value="Umum">Umum</option>
+              <option value="Gereja">Gereja</option>
+              <option value="Pre-Wedding">Pre-Wedding</option>
+              <option value="Midodareni">Midodareni</option>
+              <option value="Resepsi">Resepsi</option>
+            </select>
+            <input
+              type="text"
+              value={newPic}
+              onChange={(e) => setNewPic(e.target.value)}
+              placeholder="Penanggung jawab (PIC)"
+              className="field-input"
+            />
+            <input
+              type="text"
+              value={newDueDate}
+              onChange={(e) => setNewDueDate(e.target.value)}
+              placeholder="Batas waktu"
+              className="field-input"
+            />
+            <select
+              value={newPriority}
+              onChange={(e) =>
+                setNewPriority(e.target.value as MasterChecklistItem["priority"])
+              }
+              aria-label="Prioritas"
+              className="field-input"
+            >
+              <option value="high">Prioritas: Tinggi</option>
+              <option value="medium">Prioritas: Sedang</option>
+              <option value="low">Prioritas: Rendah</option>
+            </select>
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              className="min-h-[38px] px-3.5 rounded-lg text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="min-h-[38px] px-4 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] cursor-pointer"
+            >
+              Simpan Tugas
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Main Checklist Workspace */}
+      <div className="editorial-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedPhase}
               onChange={(e) => setSelectedPhase(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-[#fbf7f2] border border-[#ede4d8] text-xs font-semibold text-[#3a281c]"
+              aria-label="Filter fase waktu"
+              className="field-input w-auto"
             >
               <option value="all">Semua Fase Waktu</option>
-              <option value="H-180 s/d H-120">Fase H-180 s/d H-120</option>
-              <option value="H-90 s/d H-60">Fase H-90 s/d H-60</option>
-              <option value="H-30 s/d H-14">Fase H-30 s/d H-14</option>
-              <option value="H-7 s/d Hari-H">Fase H-7 s/d Hari-H</option>
+              {kanbanPhases.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
             </select>
 
             <select
               value={selectedPillar}
               onChange={(e) => setSelectedPillar(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-[#fbf7f2] border border-[#ede4d8] text-xs font-semibold text-[#3a281c]"
+              aria-label="Filter pilar acara"
+              className="field-input w-auto"
             >
               <option value="all">Semua Pilar Acara</option>
+              <option value="Umum">Umum</option>
               <option value="Gereja">Gereja</option>
               <option value="Pre-Wedding">Pre-Wedding</option>
               <option value="Midodareni">Midodareni</option>
               <option value="Resepsi">Resepsi</option>
-              <option value="Umum / Finansial">Umum / Finansial</option>
             </select>
-
-            <div className="flex items-center gap-1 bg-[#f3e7dc] p-1 rounded-xl border border-[#ede1d5] text-xs">
-              <button
-                type="button"
-                onClick={() => setViewMode("table")}
-                aria-pressed={viewMode === "table"}
-                className={cn(
-                  "flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer",
-                  viewMode === "table"
-                    ? "bg-[#c98858] text-[#ffffff] font-bold shadow-2xs"
-                    : "text-[#7a6452]",
-                )}
-              >
-                <List className="w-3.5 h-3.5" />
-                Tabel
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("kanban")}
-                aria-pressed={viewMode === "kanban"}
-                className={cn(
-                  "flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer",
-                  viewMode === "kanban"
-                    ? "bg-[#c98858] text-[#ffffff] font-bold shadow-2xs"
-                    : "text-[#7a6452]",
-                )}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Kanban
-              </button>
-            </div>
           </div>
 
-          <button
-            onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#c98858] text-[#ffffff] text-xs font-semibold hover:brightness-105 shadow-2xs cursor-pointer w-fit"
+          <div
+            className="inline-flex items-center bg-[var(--bg-subtle)] p-1 rounded-lg border border-[var(--border-subtle)] w-fit"
+            role="group"
+            aria-label="Mode tampilan checklist"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tambah Item Checklist</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              aria-pressed={viewMode === "table"}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer",
+                viewMode === "table"
+                  ? "bg-[var(--espresso)] text-[var(--bg-canvas)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+              )}
+            >
+              <List className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Tabel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("kanban")}
+              aria-pressed={viewMode === "kanban"}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer",
+                viewMode === "kanban"
+                  ? "bg-[var(--espresso)] text-[var(--bg-canvas)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+              )}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Kanban</span>
+            </button>
+          </div>
         </div>
 
-        {/* Add Form */}
-        {showAddForm && (
-          <form onSubmit={handleAddItem} className="p-4 rounded-xl bg-[#fdfaf7] border border-[#ede4d8] space-y-3">
-            <h4 className="text-xs font-bold text-[#3a281c]">Tambah Tugas Checklist Baru</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input
-                type="text"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Deskripsi Tugas (contoh: Briefing MC & Organis)"
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs sm:col-span-2"
-                required
-              />
-              <select
-                value={newPhase}
-                onChange={(e) => setNewPhase(e.target.value as MasterChecklistItem["phase"])}
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
-              >
-                <option value="H-180 s/d H-120">Fase H-180 s/d H-120</option>
-                <option value="H-90 s/d H-60">Fase H-90 s/d H-60</option>
-                <option value="H-30 s/d H-14">Fase H-30 s/d H-14</option>
-                <option value="H-7 s/d Hari-H">Fase H-7 s/d Hari-H</option>
-              </select>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <select
-                value={newPillar}
-                onChange={(e) => setNewPillar(e.target.value as MasterChecklistItem["pillar"])}
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
-              >
-                <option value="Gereja">Gereja</option>
-                <option value="Pre-Wedding">Pre-Wedding</option>
-                <option value="Midodareni">Midodareni</option>
-                <option value="Resepsi">Resepsi</option>
-                <option value="Umum / Finansial">Umum / Finansial</option>
-              </select>
-              <input
-                type="text"
-                value={newPic}
-                onChange={(e) => setNewPic(e.target.value)}
-                placeholder="Penanggung Jawab (PIC)"
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
-              />
-              <input
-                type="text"
-                value={newDueDate}
-                onChange={(e) => setNewDueDate(e.target.value)}
-                placeholder="Target Selesai (Bulan / Hari)"
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
-              />
-              <select
-                value={newPriority}
-                onChange={(e) => setNewPriority(e.target.value as MasterChecklistItem["priority"])}
-                className="px-3 py-2 rounded-lg bg-white border border-[#ede4d8] text-xs"
-              >
-                <option value="high">Prioritas: Tinggi</option>
-                <option value="medium">Prioritas: Sedang</option>
-                <option value="low">Prioritas: Rendah</option>
-              </select>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddForm(false)}
-                className="px-3 py-1.5 text-xs text-[#6f5a49]"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded-lg bg-[#c98858] text-white text-xs font-semibold hover:brightness-105"
-              >
-                Simpan Checklist
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Table List */}
-        {viewMode === "table" && (
+        {filteredAndSortedItems.length === 0 ? (
+          <EmptyState
+            icon={CheckSquare}
+            title="Tidak ada tugas di filter ini"
+            description="Tambahkan item checklist baru atau reset filter untuk melihat seluruh daftar tugas."
+            actionLabel="Tambah Tugas Baru"
+            onAction={() => setShowAddForm(true)}
+          />
+        ) : viewMode === "table" ? (
           <>
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-[#ede4d8] text-[#6f5a49] text-[10.5px] uppercase font-bold tracking-wider select-none">
-                <th onClick={() => handleSort("completed")} className="py-3 px-3 text-center cursor-pointer hover:text-[#3a281c] w-12">
-                  <div className="flex items-center justify-center">
-                    <span>Status</span>
-                  </div>
-                </th>
-                <th onClick={() => handleSort("title")} className="py-3 px-3 cursor-pointer hover:text-[#3a281c] group">
-                  <div className="flex items-center">
-                    <span>Deskripsi Tugas</span>
-                    {renderSortIcon("title")}
-                  </div>
-                </th>
-                <th onClick={() => handleSort("phase")} className="py-3 px-3 cursor-pointer hover:text-[#3a281c] group">
-                  <div className="flex items-center">
-                    <span>Fase Waktu</span>
-                    {renderSortIcon("phase")}
-                  </div>
-                </th>
-                <th onClick={() => handleSort("pillar")} className="py-3 px-3 cursor-pointer hover:text-[#3a281c] group">
-                  <div className="flex items-center">
-                    <span>Pilar Acara</span>
-                    {renderSortIcon("pillar")}
-                  </div>
-                </th>
-                <th className="py-3 px-3">PIC</th>
-                <th onClick={() => handleSort("dueDate")} className="py-3 px-3 cursor-pointer hover:text-[#3a281c] group">
-                  <div className="flex items-center">
-                    <span>Batas Waktu</span>
-                    {renderSortIcon("dueDate")}
-                  </div>
-                </th>
-                <th className="py-3 px-3 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#f1e7da]">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--border-default)] text-[var(--ink-muted)] text-[10.5px] uppercase font-semibold tracking-wider select-none">
+                    <th onClick={() => handleSort("completed")} className="py-2.5 px-2.5 w-14 text-center cursor-pointer group">
+                      <span className="inline-flex items-center">Status</span>
+                    </th>
+                    <th onClick={() => handleSort("title")} className="py-2.5 px-3 cursor-pointer group">
+                      <span className="inline-flex items-center">Deskripsi Tugas {renderSortIcon("title")}</span>
+                    </th>
+                    <th onClick={() => handleSort("phase")} className="py-2.5 px-3 cursor-pointer group">
+                      <span className="inline-flex items-center">Fase {renderSortIcon("phase")}</span>
+                    </th>
+                    <th onClick={() => handleSort("pillar")} className="py-2.5 px-3 cursor-pointer group">
+                      <span className="inline-flex items-center">Pilar {renderSortIcon("pillar")}</span>
+                    </th>
+                    <th className="py-2.5 px-3">PIC</th>
+                    <th onClick={() => handleSort("dueDate")} className="py-2.5 px-3 cursor-pointer group">
+                      <span className="inline-flex items-center">Batas Waktu {renderSortIcon("dueDate")}</span>
+                    </th>
+                    <th className="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {filteredAndSortedItems.map((item) => {
+                    const isEditing = editingId === item.id;
+                    if (isEditing) {
+                      return (
+                        <tr key={item.id} className="bg-[var(--bg-surface-warm)]">
+                          <td className="py-2.5 px-2.5 text-center">—</td>
+                          <td className="py-2.5 px-3">
+                            <input
+                              type="text"
+                              value={editTitle}
+                              onChange={(e) => setEditTitle(e.target.value)}
+                              className="field-input min-h-[34px] py-1"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <select
+                              value={editPhase}
+                              onChange={(e) =>
+                                setEditPhase(e.target.value as MasterChecklistItem["phase"])
+                              }
+                              className="field-input min-h-[34px] py-1"
+                            >
+                              {kanbanPhases.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <select
+                              value={editPillar}
+                              onChange={(e) =>
+                                setEditPillar(e.target.value as MasterChecklistItem["pillar"])
+                              }
+                              className="field-input min-h-[34px] py-1"
+                            >
+                              <option value="Umum">Umum</option>
+                              <option value="Gereja">Gereja</option>
+                              <option value="Pre-Wedding">Pre-Wedding</option>
+                              <option value="Midodareni">Midodareni</option>
+                              <option value="Resepsi">Resepsi</option>
+                            </select>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <input
+                              type="text"
+                              value={editPic}
+                              onChange={(e) => setEditPic(e.target.value)}
+                              className="field-input min-h-[34px] py-1 w-28"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <input
+                              type="text"
+                              value={editDueDate}
+                              onChange={(e) => setEditDueDate(e.target.value)}
+                              className="field-input min-h-[34px] py-1 w-28"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => handleSaveEdit(item.id, e)}
+                                className="w-8 h-8 rounded-lg bg-[var(--sage-ink)] text-white flex items-center justify-center cursor-pointer"
+                                aria-label="Simpan"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingId(null)}
+                                className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] text-[var(--ink-primary)] flex items-center justify-center cursor-pointer"
+                                aria-label="Batal"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return (
+                      <tr
+                        key={item.id}
+                        onClick={() => handleToggle(item.id)}
+                        className={cn(
+                          "hover:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer",
+                          item.completed && "opacity-70",
+                        )}
+                      >
+                        <td className="py-3 px-2.5 text-center">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggle(item.id);
+                            }}
+                            aria-label={
+                              item.completed
+                                ? `Tandai ${item.title} belum selesai`
+                                : `Tandai ${item.title} selesai`
+                            }
+                            aria-pressed={item.completed}
+                            className="inline-flex items-center justify-center cursor-pointer"
+                          >
+                            {item.completed ? (
+                              <CheckCircle2 className="w-5 h-5 text-[var(--sage-ink)]" />
+                            ) : (
+                              <Circle className="w-5 h-5 text-[var(--bronze)]" />
+                            )}
+                          </button>
+                        </td>
+                        <td className="py-3 px-3">
+                          <p
+                            className={cn(
+                              "font-semibold leading-snug",
+                              item.completed
+                                ? "line-through text-[var(--ink-muted)]"
+                                : "text-[var(--ink-primary)]",
+                            )}
+                          >
+                            {item.title}
+                          </p>
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <StatusBadge>{item.phase}</StatusBadge>
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <StatusBadge tone="accent">{item.pillar}</StatusBadge>
+                        </td>
+                        <td className="py-3 px-3 text-[var(--ink-secondary)]">
+                          {item.pic}
+                        </td>
+                        <td className="py-3 px-3 text-[var(--ink-secondary)] whitespace-nowrap">
+                          {item.dueDate}
+                        </td>
+                        <td
+                          className="py-3 px-3 text-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => handleStartEdit(item, e)}
+                              className="w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center cursor-pointer"
+                              aria-label={`Edit ${item.title}`}
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteItem(item.id, e)}
+                              className="w-8 h-8 rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] flex items-center justify-center cursor-pointer"
+                              aria-label={`Hapus ${item.title}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Task Cards */}
+            <div className="md:hidden space-y-2.5">
               {filteredAndSortedItems.map((item) => {
                 const isEditing = editingId === item.id;
-
                 if (isEditing) {
                   return (
-                    <tr key={item.id} className="bg-[#fef9f5]">
-                      <td className="py-3 px-3 text-center">
-                        <CheckCircle2 className="w-4 h-4 text-[#789d6e] mx-auto" />
-                      </td>
-                      <td className="py-3 px-3">
-                        <input
-                          type="text"
-                          value={editTitle}
-                          onChange={(e) => setEditTitle(e.target.value)}
-                          className="w-full px-2 py-1 bg-white border border-[#c98858] rounded text-xs"
-                        />
-                      </td>
-                      <td className="py-3 px-3">
+                    <form
+                      key={item.id}
+                      onSubmit={(e) => handleSaveEdit(item.id, e)}
+                      className="p-3.5 rounded-xl border border-[var(--bronze)] bg-[var(--bg-surface-warm)] space-y-2.5"
+                    >
+                      <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        aria-label="Edit judul tugas"
+                        className="field-input"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
                         <select
                           value={editPhase}
-                          onChange={(e) => setEditPhase(e.target.value as MasterChecklistItem["phase"])}
-                          aria-label="Edit fase waktu checklist"
-                          className="px-2 py-1 bg-white border border-[#c98858] rounded text-xs text-[#3a281c]"
+                          onChange={(e) =>
+                            setEditPhase(e.target.value as MasterChecklistItem["phase"])
+                          }
+                          className="field-input"
                         >
-                          <option value="H-180 s/d H-120">H-180 s/d H-120</option>
-                          <option value="H-90 s/d H-60">H-90 s/d H-60</option>
-                          <option value="H-30 s/d H-14">H-30 s/d H-14</option>
-                          <option value="H-7 s/d Hari-H">H-7 s/d Hari-H</option>
+                          {kanbanPhases.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.label}
+                            </option>
+                          ))}
                         </select>
-                      </td>
-                      <td className="py-3 px-3">
                         <select
                           value={editPillar}
-                          onChange={(e) => setEditPillar(e.target.value as MasterChecklistItem["pillar"])}
-                          aria-label="Edit pilar acara checklist"
-                          className="px-2 py-1 bg-white border border-[#c98858] rounded text-xs text-[#3a281c]"
+                          onChange={(e) =>
+                            setEditPillar(e.target.value as MasterChecklistItem["pillar"])
+                          }
+                          className="field-input"
                         >
+                          <option value="Umum">Umum</option>
                           <option value="Gereja">Gereja</option>
                           <option value="Pre-Wedding">Pre-Wedding</option>
                           <option value="Midodareni">Midodareni</option>
                           <option value="Resepsi">Resepsi</option>
-                          <option value="Umum / Finansial">Umum / Finansial</option>
                         </select>
-                      </td>
-                      <td className="py-3 px-3">
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
                         <input
                           type="text"
                           value={editPic}
                           onChange={(e) => setEditPic(e.target.value)}
-                          className="w-28 px-2 py-1 bg-white border border-[#c98858] rounded text-xs"
+                          placeholder="PIC"
+                          className="field-input"
                         />
-                      </td>
-                      <td className="py-3 px-3">
                         <input
                           type="text"
                           value={editDueDate}
                           onChange={(e) => setEditDueDate(e.target.value)}
-                          className="w-28 px-2 py-1 bg-white border border-[#c98858] rounded text-xs"
+                          placeholder="Batas waktu"
+                          className="field-input"
                         />
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={(e) => handleSaveEdit(item.id, e)}
-                            className="p-1 rounded bg-[#789d6e] text-white hover:brightness-105"
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </button>
-                          <button onClick={() => setEditingId(null)} className="p-1 rounded bg-[#ded3c5] text-[#3a281c]">
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="min-h-[38px] px-3.5 rounded-lg bg-[var(--bg-subtle)] text-xs font-semibold"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="submit"
+                          className="min-h-[38px] px-3.5 rounded-lg bg-[var(--sage-ink)] text-white text-xs font-semibold"
+                        >
+                          Simpan
+                        </button>
+                      </div>
+                    </form>
                   );
                 }
 
                 return (
-                  <tr
+                  <div
                     key={item.id}
-                    onClick={() => handleToggle(item.id)}
                     className={cn(
-                      "hover:bg-[#faf5ef] transition-colors cursor-pointer select-none",
-                      item.completed && "bg-[#faf6f1]/60"
+                      "p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-warm)] space-y-2.5",
+                      item.completed && "opacity-75",
                     )}
                   >
-                    <td className="py-3 px-3 text-center">
+                    <div className="flex items-start gap-2.5">
                       <button
-                        className="text-[#c98858]"
+                        type="button"
+                        onClick={() => handleToggle(item.id)}
                         aria-label={
                           item.completed
                             ? `Tandai ${item.title} belum selesai`
                             : `Tandai ${item.title} selesai`
                         }
                         aria-pressed={item.completed}
+                        className="mt-0.5 shrink-0 cursor-pointer"
                       >
                         {item.completed ? (
-                          <CheckCircle2 className="w-5 h-5 text-[#789d6e] fill-[#789d6e]/15 mx-auto" />
+                          <CheckCircle2 className="w-5 h-5 text-[var(--sage-ink)]" />
                         ) : (
-                          <Circle className="w-5 h-5 text-[#c98858] mx-auto" />
+                          <Circle className="w-5 h-5 text-[var(--bronze)]" />
                         )}
                       </button>
-                    </td>
-                    <td className="py-3 px-3">
-                      <p className={cn(
-                        "font-bold text-[#3a281c] text-xs",
-                        item.completed && "line-through text-[#6f5a49]"
-                      )}>
-                        {item.title}
-                      </p>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded-md bg-[#f3e7dc] text-[#78614f] text-[10px] font-semibold whitespace-nowrap">
-                        {item.phase}
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={cn(
+                            "text-[13px] font-semibold leading-snug",
+                            item.completed
+                              ? "line-through text-[var(--ink-muted)]"
+                              : "text-[var(--ink-primary)]",
+                          )}
+                        >
+                          {item.title}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
+                          <StatusBadge>{item.phase}</StatusBadge>
+                          <StatusBadge tone="accent">{item.pillar}</StatusBadge>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)] pt-1">
+                      <span>
+                        PIC: <strong className="text-[var(--ink-primary)]">{item.pic}</strong> • {item.dueDate}
                       </span>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded-md bg-[#ffffff] border border-[#ede4d8] text-[#3a281c] font-semibold text-[10.5px]">
-                        {item.pillar}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 text-[#554437] font-medium">{item.pic}</td>
-                    <td className="py-3 px-3 text-[#7a6452] font-medium">{item.dueDate}</td>
-                    <td className="py-3 px-3 text-center">
-                      <div className="flex items-center justify-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center gap-1.5">
                         <button
+                          type="button"
                           onClick={(e) => handleStartEdit(item, e)}
-                          className="p-1 rounded bg-[#ffffff] border border-[#ede4d8] text-[#7a6452] hover:text-[#3a281c]"
-                          title="Edit Item"
+                          className="w-9 h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] flex items-center justify-center"
                           aria-label={`Edit ${item.title}`}
                         >
-                          <Edit3 className="w-3 h-3" />
+                          <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
+                          type="button"
                           onClick={(e) => handleDeleteItem(item.id, e)}
-                          className="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100"
-                          title="Hapus Item"
+                          className="w-9 h-9 rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] flex items-center justify-center"
                           aria-label={`Hapus ${item.title}`}
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Cards */}
-        <div className="md:hidden space-y-3">
-          {filteredAndSortedItems.map((item) => {
-            const isEditing = editingId === item.id;
-
-            if (isEditing) {
-              return (
-                <form
-                  key={item.id}
-                  onSubmit={(event) => handleSaveEdit(item.id, event)}
-                  className="p-4 rounded-2xl border border-[#c98858]/40 bg-[#fef9f5] space-y-2.5"
-                >
-                  <input
-                    type="text"
-                    value={editTitle}
-                    onChange={(event) => setEditTitle(event.target.value)}
-                    aria-label="Judul checklist"
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#c98858] rounded-lg text-xs"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <select
-                      value={editPhase}
-                      onChange={(event) => setEditPhase(event.target.value as MasterChecklistItem["phase"])}
-                      aria-label="Fase waktu checklist"
-                      className="px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs text-[#3a281c]"
-                    >
-                      <option value="H-180 s/d H-120">H-180 s/d H-120</option>
-                      <option value="H-90 s/d H-60">H-90 s/d H-60</option>
-                      <option value="H-30 s/d H-14">H-30 s/d H-14</option>
-                      <option value="H-7 s/d Hari-H">H-7 s/d Hari-H</option>
-                    </select>
-                    <select
-                      value={editPillar}
-                      onChange={(event) => setEditPillar(event.target.value as MasterChecklistItem["pillar"])}
-                      aria-label="Pilar acara checklist"
-                      className="px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs text-[#3a281c]"
-                    >
-                      <option value="Gereja">Gereja</option>
-                      <option value="Pre-Wedding">Pre-Wedding</option>
-                      <option value="Midodareni">Midodareni</option>
-                      <option value="Resepsi">Resepsi</option>
-                      <option value="Umum / Finansial">Umum / Finansial</option>
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={editPic}
-                      onChange={(event) => setEditPic(event.target.value)}
-                      placeholder="PIC..."
-                      aria-label="PIC checklist"
-                      className="px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs"
-                    />
-                    <input
-                      type="text"
-                      value={editDueDate}
-                      onChange={(event) => setEditDueDate(event.target.value)}
-                      placeholder="Batas waktu..."
-                      aria-label="Batas waktu checklist"
-                      className="px-2.5 py-1.5 bg-white border border-[#ede4d8] rounded-lg text-xs"
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditingId(null)}
-                      className="px-3 py-1.5 rounded-lg bg-[#ded3c5] text-[#3a281c] text-xs font-semibold"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-3 py-1.5 rounded-lg bg-[#789d6e] text-white text-xs font-semibold"
-                    >
-                      Simpan
-                    </button>
-                  </div>
-                </form>
-              );
-            }
-
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "p-4 rounded-2xl border border-[#f0e6d8] bg-[#fdfaf7] space-y-2.5",
-                  item.completed && "opacity-80",
-                )}
-              >
-                <div className="flex items-start gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(item.id)}
-                    aria-label={
-                      item.completed
-                        ? `Tandai ${item.title} belum selesai`
-                        : `Tandai ${item.title} selesai`
-                    }
-                    aria-pressed={item.completed}
-                    className="shrink-0 mt-0.5"
-                  >
-                    {item.completed ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#789d6e] fill-[#789d6e]/15" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-[#c98858]" />
-                    )}
-                  </button>
-                  <div className="min-w-0">
-                    <p
-                      className={cn(
-                        "text-xs font-bold text-[#3a281c]",
-                        item.completed && "line-through text-[#6f5a49]",
-                      )}
-                    >
-                      {item.title}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
-                      <span className="px-2 py-0.5 rounded-md bg-[#f3e7dc] text-[#78614f] font-semibold">
-                        {item.phase}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-white border border-[#ede4d8] text-[#3a281c] font-semibold">
-                        {item.pillar}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-white border border-[#ede4d8] text-[#3a281c] font-semibold">
-                        {item.priority}
-                      </span>
                     </div>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 text-[10.5px] text-[#6f5a49]">
-                  <span>PIC: <strong className="text-[#3a281c]">{item.pic}</strong></span>
-                  <span>{item.dueDate}</span>
-                </div>
-
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={(event) => handleStartEdit(item, event)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#ede4d8] text-[#6f5a49] text-[11px] font-semibold"
-                  >
-                    <Edit3 className="w-3 h-3" />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(event) => handleDeleteItem(item.id, event)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    Hapus
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
           </>
-        )}
+        ) : (
+          /* Kanban View with Drag-and-Drop + Accessible Phase Select */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            {kanbanPhases.map((phase) => {
+              const phaseItems = groupedItems[phase.id];
+              const done = phaseItems.filter((i) => i.completed).length;
 
-        {viewMode === "kanban" && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-[10.5px] text-[#6f5a49]">
-              <LayoutGrid className="w-3.5 h-3.5 text-[#c98858]" />
-              Tarik kartu antar kolom, atau gunakan dropdown fase di tiap kartu.
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-              {kanbanPhases.map((phase) => {
-                const phaseItems = groupedItems[phase.id];
-                const done = phaseItems.filter((item) => item.completed).length;
-
-                return (
-                  <div
-                    key={phase.id}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                      event.dataTransfer.dropEffect = "move";
-                      setDragOverPhase(phase.id);
-                    }}
-                    onDragLeave={() => {
-                      setDragOverPhase((current) =>
-                        current === phase.id ? null : current,
-                      );
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const id =
-                        event.dataTransfer.getData("text/plain") || draggingId;
-                      if (id) handleMovePhase(id, phase.id);
-                      setDraggingId(null);
-                      setDragOverPhase(null);
-                    }}
-                    className={cn(
-                      "rounded-2xl border p-3 space-y-2.5 transition-colors",
-                      dragOverPhase === phase.id
-                        ? "border-[#c98858] bg-[#faece0]/60"
-                        : "border-[#ede4d8] bg-[#fdfaf7]",
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[11px] font-bold text-[#3a281c]">
-                          {phase.short}
-                        </p>
-                        <p className="text-[9.5px] text-[#6f5a49]">
-                          {phase.label}
-                        </p>
-                      </div>
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#ede4d8] text-[#6f5a49] shrink-0">
-                        {done}/{phaseItems.length}
-                      </span>
+              return (
+                <div
+                  key={phase.id}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    setDragOverPhase(phase.id);
+                  }}
+                  onDragLeave={() => {
+                    setDragOverPhase((curr) => (curr === phase.id ? null : curr));
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData("text/plain") || draggingId;
+                    if (id) handleMovePhase(id, phase.id);
+                    setDraggingId(null);
+                    setDragOverPhase(null);
+                  }}
+                  className={cn(
+                    "rounded-xl border p-3 space-y-2.5 transition-colors",
+                    dragOverPhase === phase.id
+                      ? "border-[var(--bronze)] bg-[var(--champagne-soft)]/50"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface-warm)]",
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2 pb-1 border-b border-[var(--border-subtle)]">
+                    <div>
+                      <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                        {phase.short}
+                      </p>
+                      <p className="text-[10.5px] text-[var(--ink-muted)]">
+                        {phase.label}
+                      </p>
                     </div>
-
-                    <div className="space-y-2 min-h-[90px]">
-                      {phaseItems.length === 0 ? (
-                        <p className="text-[10.5px] text-[#6f5a49] text-center py-5">
-                          Tidak ada item
-                        </p>
-                      ) : (
-                        phaseItems.map((item) => (
-                          <div
-                            key={item.id}
-                            draggable
-                            onDragStart={(event) => {
-                              event.dataTransfer.setData("text/plain", item.id);
-                              event.dataTransfer.effectAllowed = "move";
-                              setDraggingId(item.id);
-                            }}
-                            onDragEnd={() => {
-                              setDraggingId(null);
-                              setDragOverPhase(null);
-                            }}
-                            className={cn(
-                              "rounded-xl border border-[#f0e6d8] bg-white p-2.5 space-y-1.5 cursor-grab active:cursor-grabbing",
-                              draggingId === item.id && "opacity-50",
-                            )}
-                          >
-                            <div className="flex items-start gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggle(item.id)}
-                                aria-label={
-                                  item.completed
-                                    ? `Tandai ${item.title} belum selesai`
-                                    : `Tandai ${item.title} selesai`
-                                }
-                                aria-pressed={item.completed}
-                                className="shrink-0 mt-0.5"
-                              >
-                                {item.completed ? (
-                                  <CheckCircle2 className="w-4 h-4 text-[#789d6e] fill-[#789d6e]/15" />
-                                ) : (
-                                  <Circle className="w-4 h-4 text-[#c98858]" />
-                                )}
-                              </button>
-                              <p
-                                className={cn(
-                                  "text-[11px] font-semibold text-[#3a281c]",
-                                  item.completed &&
-                                    "line-through text-[#6f5a49]",
-                                )}
-                              >
-                                {item.title}
-                              </p>
-                            </div>
-
-                            <div className="flex flex-wrap gap-1 text-[9px]">
-                              <span className="px-1.5 py-0.5 rounded bg-[#f3e7dc] text-[#78614f] font-semibold">
-                                {item.pillar}
-                              </span>
-                              <span className="px-1.5 py-0.5 rounded bg-white border border-[#ede4d8] text-[#3a281c] font-semibold">
-                                {item.priority}
-                              </span>
-                            </div>
-
-                            <p className="text-[9.5px] text-[#6f5a49]">
-                              PIC: {item.pic} • {item.dueDate}
-                            </p>
-
-                            <select
-                              value={item.phase}
-                              onChange={(event) =>
-                                handleMovePhase(
-                                  item.id,
-                                  event.target.value as MasterChecklistItem["phase"],
-                                )
-                              }
-                              aria-label={`Pindah fase ${item.title}`}
-                              className="w-full px-2 py-1 rounded-lg bg-[#fbf7f2] border border-[#ede4d8] text-[10px] text-[#3a281c]"
-                            >
-                              {kanbanPhases.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    <StatusBadge>
+                      {done}/{phaseItems.length}
+                    </StatusBadge>
                   </div>
-                );
-              })}
-            </div>
+
+                  <div className="space-y-2 min-h-[80px]">
+                    {phaseItems.length === 0 ? (
+                      <p className="text-[11px] text-[var(--ink-muted)] text-center py-6">
+                        Tidak ada tugas
+                      </p>
+                    ) : (
+                      phaseItems.map((item) => (
+                        <div
+                          key={item.id}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData("text/plain", item.id);
+                            e.dataTransfer.effectAllowed = "move";
+                            setDraggingId(item.id);
+                          }}
+                          onDragEnd={() => {
+                            setDraggingId(null);
+                            setDragOverPhase(null);
+                          }}
+                          className={cn(
+                            "rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 space-y-2 cursor-grab active:cursor-grabbing",
+                            draggingId === item.id && "opacity-50",
+                          )}
+                        >
+                          <div className="flex items-start gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggle(item.id)}
+                              aria-label={
+                                item.completed
+                                  ? `Tandai ${item.title} belum selesai`
+                                  : `Tandai ${item.title} selesai`
+                              }
+                              aria-pressed={item.completed}
+                              className="shrink-0 mt-0.5 cursor-pointer"
+                            >
+                              {item.completed ? (
+                                <CheckCircle2 className="w-4 h-4 text-[var(--sage-ink)]" />
+                              ) : (
+                                <Circle className="w-4 h-4 text-[var(--bronze)]" />
+                              )}
+                            </button>
+                            <p
+                              className={cn(
+                                "text-[11.5px] font-semibold leading-snug",
+                                item.completed
+                                  ? "line-through text-[var(--ink-muted)]"
+                                  : "text-[var(--ink-primary)]",
+                              )}
+                            >
+                              {item.title}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-1 text-[10.5px] text-[var(--ink-muted)]">
+                            <span>{item.pillar}</span>
+                            <span>{item.dueDate}</span>
+                          </div>
+
+                          <select
+                            value={item.phase}
+                            onChange={(e) =>
+                              handleMovePhase(
+                                item.id,
+                                e.target.value as MasterChecklistItem["phase"],
+                              )
+                            }
+                            aria-label={`Pindah fase ${item.title}`}
+                            className="field-input min-h-[32px] py-1 text-[11px]"
+                          >
+                            {kanbanPhases.map((opt) => (
+                              <option key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

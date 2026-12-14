@@ -1,10 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, KeyRound, Sparkles, User, Users, ShieldCheck } from "lucide-react";
+import {
+  ClipboardList,
+  Eye,
+  EyeOff,
+  Handshake,
+  Heart,
+  KeyRound,
+  ShieldCheck,
+  User,
+  Users,
+} from "lucide-react";
 import { validatePasscode } from "@/lib/auth";
 import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { AmRingsLogo } from "@/components/ui/Primitives";
 
 interface WeddingAuthGateProps {
   masterKey?: string;
@@ -12,13 +23,16 @@ interface WeddingAuthGateProps {
 }
 
 const roleOptions = [
-  { id: "Mempelai", label: "Mempelai", icon: "💍" },
-  { id: "Keluarga", label: "Keluarga", icon: "👨‍👩‍👧" },
-  { id: "Wedding Organizer", label: "Tim WO", icon: "📋" },
-  { id: "Panitia", label: "Panitia", icon: "🤝" },
+  { id: "Mempelai", label: "Mempelai", icon: Heart },
+  { id: "Keluarga", label: "Keluarga", icon: Users },
+  { id: "Wedding Organizer", label: "Tim WO", icon: ClipboardList },
+  { id: "Panitia", label: "Panitia", icon: Handshake },
 ];
 
-export function WeddingAuthGate({ masterKey = "AM2027", onLogin }: WeddingAuthGateProps) {
+export function WeddingAuthGate({
+  masterKey = "AM2027",
+  onLogin,
+}: WeddingAuthGateProps) {
   const [name, setName] = useState("");
   const [role, setRole] = useState("Mempelai");
   const [passcode, setPasscode] = useState("");
@@ -32,12 +46,14 @@ export function WeddingAuthGate({ masterKey = "AM2027", onLogin }: WeddingAuthGa
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError("Silakan masukkan nama atau panggilan Anda.");
+      setError("Masukkan nama atau panggilan Anda.");
       return;
     }
 
     if (!validatePasscode(passcode, masterKey)) {
-      setError("Kode akses tidak sesuai. Silakan masukkan kode akses yang diberikan oleh kedua mempelai.");
+      setError(
+        "Kode akses tidak sesuai. Gunakan kode akses yang dibagikan oleh mempelai.",
+      );
       return;
     }
 
@@ -48,150 +64,155 @@ export function WeddingAuthGate({ masterKey = "AM2027", onLogin }: WeddingAuthGa
         role,
         loggedInAt: Date.now(),
       });
-    }, 250);
+    }, 180);
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-[#fbf7f2] via-[#f7e6d7] to-[#edd3be] relative overflow-hidden select-none">
-      {/* Decorative Floral Background Watermark */}
-      <div 
-        className="absolute top-0 right-0 bottom-0 w-full sm:w-2/3 bg-cover bg-right bg-no-repeat opacity-15 pointer-events-none mix-blend-multiply"
-        style={{ backgroundImage: `url('/hero-floral-right.jpg')` }}
+    <div className="min-h-[100dvh] w-full flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-canvas)] relative overflow-hidden">
+      {/* Clean editorial linen & botanical sunlit backdrop */}
+      <div
+        className="absolute inset-0 bg-cover bg-right bg-no-repeat opacity-75 pointer-events-none"
+        style={{ backgroundImage: `url('/editorial-botanical-hero.webp')` }}
+        aria-hidden="true"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#fbf7f2]/90 via-[#fbf7f2]/50 to-transparent pointer-events-none" />
+      <div
+        className="absolute inset-0 bg-gradient-to-br from-[#F8F5EF]/90 via-[#F8F5EF]/72 to-[#F8F5EF]/45 pointer-events-none"
+        aria-hidden="true"
+      />
 
-      {/* Main Glassmorphic Card */}
-      <div className="w-full max-w-md relative z-10 bg-[#ffffff]/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 border border-[#eed7c4] shadow-xl animate-in fade-in zoom-in-95 duration-300">
-        {/* Header Branding */}
-        <div className="text-center space-y-2 mb-6">
-          <div className="w-14 h-11 mx-auto flex items-center justify-center text-[#c98858]">
-            <svg width="48" height="34" viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="21" cy="22" r="14" stroke="#c98858" strokeWidth="2.75" />
-              <circle cx="34" cy="18" r="14" stroke="#c98858" strokeWidth="2.75" />
-              <path d="M21 7L24 10L21 13L18 10L21 7Z" fill="#c98858" />
-            </svg>
+      {/* Refined frosted glass invitation card */}
+      <div className="w-full max-w-[420px] relative z-10 glass-panel rounded-2xl p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <div className="flex justify-center text-[var(--bronze)] mb-2.5">
+            <AmRingsLogo className="w-11 h-8" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f6e5d5] text-[#84502d] text-xs font-semibold border border-[#e5cbb3]">
-            <Sparkles className="w-3.5 h-3.5 text-[#c98858]" />
-            <span>Hari Bahagia A&M</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#3a281c] tracking-tight">
-            Our Wedding
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--bronze)]">
+            Wedding Planner • A &amp; M
+          </p>
+          <h1 className="font-serif text-[30px] sm:text-[34px] font-semibold text-[var(--ink-primary)] tracking-tight leading-tight mt-1">
+            Hari Bahagia
           </h1>
-          <p className="text-xs text-[#7a6452] leading-relaxed max-w-xs mx-auto">
-            Portal Kolaborasi Pengantin, Keluarga & Tim Wedding Organizer
+          <p className="text-[12.5px] text-[var(--ink-secondary)] mt-1.5 leading-relaxed">
+            Ruang kerja pribadi untuk mempelai, keluarga, dan tim wedding organizer.
           </p>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Input Nama */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#6f5a49] flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#c98858]" />
-              Nama Anda / Panggilan
+            <label
+              htmlFor="auth-name"
+              className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-secondary)] flex items-center gap-1.5"
+            >
+              <User className="w-3.5 h-3.5 text-[var(--bronze)]" aria-hidden="true" />
+              Nama / Panggilan
             </label>
             <input
+              id="auth-name"
               type="text"
+              autoComplete="name"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Contoh: Maria / Radit / Devi (WO) / Bp. Suryo"
+              placeholder="Contoh: Awan, Maria, atau Tim WO"
               required
               autoFocus
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf7f2] border border-[#ede4d8] text-xs text-[#3a281c] focus:outline-hidden focus:border-[#c98858] transition-colors"
+              className="field-input min-h-[44px]"
             />
           </div>
 
-          {/* Role Selector Pills */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#6f5a49] flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#c98858]" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-secondary)] flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[var(--bronze)]" aria-hidden="true" />
               Peran Anda
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            </span>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pilih peran Anda">
               {roleOptions.map((opt) => {
+                const Icon = opt.icon;
                 const isSelected = role === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    role="radio"
+                    aria-checked={isSelected}
                     onClick={() => setRole(opt.id)}
                     className={cn(
-                      "flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer",
+                      "flex items-center justify-center gap-2 min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold transition-colors border cursor-pointer",
                       isSelected
-                        ? "bg-[#3a281c] text-[#ffffff] border-[#3a281c] shadow-xs"
-                        : "bg-[#fbf7f2] text-[#6f5a49] border-[#ede4d8] hover:bg-[#f6ecdf]"
+                        ? "bg-[var(--espresso)] text-[var(--bg-canvas)] border-[var(--espresso)]"
+                        : "bg-[var(--bg-surface)]/85 text-[var(--ink-secondary)] border-[var(--border-default)] hover:border-[var(--champagne)] hover:text-[var(--ink-primary)]",
                     )}
                   >
-                    <span>{opt.icon}</span>
-                    <span className="truncate">{opt.label}</span>
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Passcode Input */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#6f5a49] flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-[#c98858]" />
-                Kode Akses Pernikahan
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="auth-passcode"
+                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-secondary)] flex items-center gap-1.5"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-[var(--bronze)]" aria-hidden="true" />
+                Kode Akses
+              </label>
+              <span className="text-[11px] text-[var(--ink-muted)]">
+                Kunci pribadi A&amp;M
               </span>
-              <span className="text-[10px] lowercase text-[#995c32] font-medium tracking-normal">
-                (Kunci Rahasia A&M)
-              </span>
-            </label>
+            </div>
             <div className="relative">
               <input
+                id="auth-passcode"
                 type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
                 value={passcode}
                 onChange={(e) => {
                   setPasscode(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="Masukkan kode akses (cth: AM2027)"
+                placeholder="Masukkan kode akses"
                 required
-                className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#fbf7f2] border border-[#ede4d8] text-xs text-[#3a281c] focus:outline-hidden focus:border-[#c98858] font-mono tracking-wider transition-colors"
+                className="field-input min-h-[44px] pr-11 font-mono tracking-wider"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#998372] hover:text-[#3a281c] cursor-pointer"
-                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                aria-label={showPassword ? "Sembunyikan kode akses" : "Tampilkan kode akses"}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          {/* Error Message */}
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 animate-in fade-in duration-200">
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-xs text-[var(--status-danger-ink)]"
+            >
               {error}
             </div>
           )}
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#c98858] to-[#b37042] text-[#ffffff] text-xs font-bold tracking-wide hover:brightness-105 active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[var(--espresso)] text-[var(--bg-canvas)] text-[13px] font-semibold tracking-wide hover:bg-[#493B33] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>{isLoading ? "Membuka Dashboard..." : "Masuk ke Dashboard Hari Bahagia"}</span>
+            <span>{isLoading ? "Membuka Ruang Kerja..." : "Masuk ke Perencanaan A&M"}</span>
           </button>
         </form>
 
-        {/* Footer Security Badge */}
-        <div className="mt-6 pt-4 border-t border-[#ede4d8] flex items-center justify-center gap-1.5 text-[10.5px] text-[#7a6452]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#16a34a]" />
-          <span>Sesi tersimpan di perangkat ini & terkoneksi cloud Supabase</span>
+        <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--sage-ink)] shrink-0" aria-hidden="true" />
+          <span>Sesi tersimpan lokal &amp; tersinkronisasi aman</span>
         </div>
       </div>
     </div>

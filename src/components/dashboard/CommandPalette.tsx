@@ -63,7 +63,7 @@ const quickLinks: PaletteItem[] = [
   },
   {
     id: "module:guests",
-    title: "Guest List & RSVP",
+    title: "Daftar Tamu & RSVP",
     subtitle: "Daftar tamu, meja, dan konfirmasi",
     view: "guests",
     kindLabel: "Modul",
@@ -87,7 +87,7 @@ const quickLinks: PaletteItem[] = [
   },
   {
     id: "module:rundown",
-    title: "Rundown & Timeline",
+    title: "Timeline & Rundown",
     subtitle: "Roadmap persiapan dan agenda Hari-H",
     view: "rundown",
     kindLabel: "Modul",
@@ -104,7 +104,7 @@ const quickLinks: PaletteItem[] = [
   {
     id: "module:settings",
     title: "Pengaturan",
-    subtitle: "Tanggal Hari H, target tamu, dan data",
+    subtitle: "Tanggal Hari H, target tamu, dan cloud",
     view: "settings",
     kindLabel: "Modul",
     icon: Settings,
@@ -149,12 +149,12 @@ export function CommandPalette({ onClose, onNavigate }: CommandPaletteProps) {
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setSelectedIndex((previous) => Math.min(previous + 1, items.length - 1));
+      setSelectedIndex((prev) => Math.min(prev + 1, items.length - 1));
       return;
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
-      setSelectedIndex((previous) => Math.max(previous - 1, 0));
+      setSelectedIndex((prev) => Math.max(prev - 1, 0));
       return;
     }
     if (event.key === "Enter" && items[activeIndex]) {
@@ -165,39 +165,39 @@ export function CommandPalette({ onClose, onNavigate }: CommandPaletteProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-[#3a281c]/40 backdrop-blur-xs flex items-start justify-center px-3 sm:px-4 pt-6 sm:pt-[10vh] print:hidden"
+      className="fixed inset-0 z-[60] bg-[#362B25]/40 backdrop-blur-[3px] flex items-start justify-center px-3 sm:px-4 pt-6 sm:pt-[10vh] print:hidden"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian global"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
         }}
-        className="w-full max-w-2xl rounded-3xl border border-[#ede4d8] bg-[#fdfaf7] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] shadow-[var(--shadow-md)] overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#ede4d8] bg-[#ffffff]">
-          <Search className="w-5 h-5 text-[#c98858] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <Search className="w-4 h-4 text-[var(--bronze)] shrink-0" aria-hidden="true" />
           <input
             autoFocus
             type="text"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
+            onChange={(e) => {
+              setQuery(e.target.value);
               setSelectedIndex(0);
             }}
             placeholder="Cari tamu, vendor, tugas, budget, agenda..."
             aria-label="Cari data pernikahan"
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent text-sm text-[#3a281c] placeholder:text-[#6f5a49] focus:outline-hidden"
+            className="flex-1 bg-transparent text-[13.5px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian"
-            className="p-1.5 rounded-lg text-[#7a6452] hover:text-[#3a281c] hover:bg-[#f3e7dc] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -205,18 +205,18 @@ export function CommandPalette({ onClose, onNavigate }: CommandPaletteProps) {
 
         <div className="max-h-[55vh] overflow-y-auto custom-scrollbar p-2">
           {query.trim().length === 0 && (
-            <p className="px-3 pt-2 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-[#6f5a49]">
+            <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
               Buka Modul
             </p>
           )}
 
           {query.trim().length > 0 && items.length === 0 && (
             <div className="px-4 py-10 text-center">
-              <p className="text-sm font-semibold text-[#3a281c]">
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 Tidak ada hasil untuk &ldquo;{query}&rdquo;
               </p>
-              <p className="text-xs text-[#6f5a49] mt-1">
-                Coba kata kunci lain seperti nama tamu, vendor, atau agenda.
+              <p className="text-xs text-[var(--ink-muted)] mt-1">
+                Coba kata kunci lain seperti nama tamu, vendor, atau pos anggaran.
               </p>
             </div>
           )}
@@ -233,44 +233,45 @@ export function CommandPalette({ onClose, onNavigate }: CommandPaletteProps) {
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={cn(
                   "w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors cursor-pointer",
-                  isActive ? "bg-[#f1dfcf]" : "hover:bg-[#f8efe5]",
+                  isActive ? "bg-[var(--champagne-soft)]/70" : "hover:bg-[var(--bg-subtle)]",
                 )}
               >
                 <span
                   className={cn(
                     "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
                     isActive
-                      ? "bg-[#c98858] text-white"
-                      : "bg-[#faece0] text-[#b57a41]",
+                      ? "bg-[var(--espresso)] text-[var(--bg-canvas)]"
+                      : "bg-[var(--bg-surface)] text-[var(--bronze)] border border-[var(--border-subtle)]",
                   )}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-[#3a281c] truncate">
+                  <span className="block text-[12.5px] font-semibold text-[var(--ink-primary)] truncate">
                     {item.title}
                   </span>
-                  <span className="block text-[10.5px] text-[#6f5a49] truncate mt-0.5">
+                  <span className="block text-[11px] text-[var(--ink-muted)] truncate">
                     {item.subtitle}
                   </span>
                 </span>
-                <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#78614f] bg-[#f3e7dc] px-2 py-0.5 rounded-md shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-0.5 rounded shrink-0">
                   {item.kindLabel}
                 </span>
                 <ArrowRight
                   className={cn(
                     "w-3.5 h-3.5 shrink-0",
-                    isActive ? "text-[#6b3c1b]" : "text-[#bdafa2]",
+                    isActive ? "text-[var(--espresso)]" : "text-[var(--ink-muted)]",
                   )}
+                  aria-hidden="true"
                 />
               </button>
             );
           })}
         </div>
 
-        <div className="px-5 py-3 border-t border-[#ede4d8] bg-[#ffffff] flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#6f5a49]">
-          <span>{items.length} hasil</span>
-          <span className="flex items-center gap-3">
+        <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+          <span className="num">{items.length} hasil</span>
+          <span className="hidden sm:flex items-center gap-3">
             <span>↑↓ navigasi</span>
             <span>Enter buka</span>
             <span>Esc tutup</span>
