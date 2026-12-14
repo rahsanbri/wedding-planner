@@ -53,8 +53,16 @@ export function Topbar({
   currentUser,
   onLogout,
 }: TopbarProps) {
-  const { data, markNotificationRead, markAllNotificationsRead, isCloudConnected, cloudSyncStatus } =
-    useWeddingData();
+  const {
+    data,
+    markNotificationRead,
+    markAllNotificationsRead,
+    isCloudConnected,
+    cloudSyncStatus,
+    cloudError,
+    hasPendingLocalChanges,
+    syncWithCloud,
+  } = useWeddingData();
   const notifications = useMemo(() => buildNotifications(data), [data]);
   const unreadNotifications = useMemo(
     () => filterUnreadNotifications(notifications, data.readNotificationIds),
@@ -92,20 +100,33 @@ export function Topbar({
         </button>
 
         {/* Realtime Cloud Sync Status */}
-        <div
+        <button
+          type="button"
+          onClick={() => {
+            if (isCloudConnected && cloudSyncStatus !== "syncing") {
+              void syncWithCloud();
+            }
+          }}
           className={cn(
             "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors shrink-0",
+            isCloudConnected && "cursor-pointer hover:brightness-95",
             isCloudConnected
-              ? cloudSyncStatus === "syncing"
-                ? "bg-amber-50 text-amber-700 border-amber-200"
-                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+              ? cloudSyncStatus === "error"
+                ? "bg-red-50 text-red-700 border-red-200"
+                : cloudSyncStatus === "syncing" || hasPendingLocalChanges
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200"
               : "bg-[#f4ece1]/80 text-[#8c7a6d] border-[#ede4d8]"
           )}
           title={
             isCloudConnected
-              ? cloudSyncStatus === "syncing"
-                ? "Sedang menyinkronkan data dengan Supabase..."
-                : "Terkoneksi langsung ke Supabase Realtime (Multi-device)"
+              ? cloudSyncStatus === "error"
+                ? cloudError || "Koneksi Supabase gagal. Klik untuk coba sinkronkan ulang."
+                : cloudSyncStatus === "syncing"
+                  ? "Sedang menyinkronkan data dengan Supabase..."
+                  : hasPendingLocalChanges
+                    ? "Ada perubahan lokal menunggu sinkronisasi. Klik untuk sinkronkan."
+                    : "Terkoneksi langsung ke Supabase Realtime (Multi-device). Klik untuk sinkronkan."
               : "Penyimpanan lokal aktif. Masukkan kredensial Supabase untuk sinkronisasi cloud real-time."
           }
         >
@@ -113,20 +134,26 @@ export function Topbar({
             className={cn(
               "w-2 h-2 rounded-full",
               isCloudConnected
-                ? cloudSyncStatus === "syncing"
-                  ? "bg-amber-500 animate-pulse"
-                  : "bg-emerald-500"
+                ? cloudSyncStatus === "error"
+                  ? "bg-red-500 animate-pulse"
+                  : cloudSyncStatus === "syncing" || hasPendingLocalChanges
+                    ? "bg-amber-500 animate-pulse"
+                    : "bg-emerald-500"
                 : "bg-[#a69687]"
             )}
           />
           <span>
             {isCloudConnected
-              ? cloudSyncStatus === "syncing"
-                ? "Syncing..."
-                : "Cloud Live"
+              ? cloudSyncStatus === "error"
+                ? "Cloud Offline"
+                : cloudSyncStatus === "syncing"
+                  ? "Syncing..."
+                  : hasPendingLocalChanges
+                    ? "Menunggu Sync"
+                    : "Cloud Live"
               : "Mode Lokal"}
           </span>
-        </div>
+        </button>
       </div>
 
       {/* Right side: notifications, quick actions, and user profile */}

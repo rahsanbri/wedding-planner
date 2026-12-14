@@ -188,91 +188,161 @@ export const mapAppMetaToDb = (meta: CloudAppMeta) => ({
 export async function fetchFullCloudWeddingData() {
   if (!supabase || !isSupabaseConfigured()) return null;
 
-  try {
-    const [guestsRes, budgetRes, vendorsRes, checklistRes, timelineRes, settingsRes, appMetaRes] =
-      await Promise.all([
-        supabase.from("guests").select("*").order("name"),
-        supabase.from("budget_items").select("*").order("category"),
-        supabase.from("vendors").select("*").order("name"),
-        supabase.from("checklist_items").select("*").order("id"),
-        supabase.from("timeline_milestones").select("*").order("id"),
-        supabase.from("wedding_settings").select("*").eq("id", "primary").maybeSingle(),
-        supabase.from("wedding_settings").select("*").eq("id", "app_meta").maybeSingle(),
-      ]);
+  const [guestsRes, budgetRes, vendorsRes, checklistRes, timelineRes, settingsRes, appMetaRes] =
+    await Promise.all([
+      supabase.from("guests").select("*").order("name"),
+      supabase.from("budget_items").select("*").order("category"),
+      supabase.from("vendors").select("*").order("name"),
+      supabase.from("checklist_items").select("*").order("id"),
+      supabase.from("timeline_milestones").select("*").order("id"),
+      supabase.from("wedding_settings").select("*").eq("id", "primary").maybeSingle(),
+      supabase.from("wedding_settings").select("*").eq("id", "app_meta").maybeSingle(),
+    ]);
 
-    return {
-      guests: guestsRes.data ? (guestsRes.data as Record<string, unknown>[]).map(mapGuestFromDb) : null,
-      budget: budgetRes.data ? (budgetRes.data as Record<string, unknown>[]).map(mapBudgetItemFromDb) : null,
-      vendors: vendorsRes.data ? (vendorsRes.data as Record<string, unknown>[]).map(mapVendorFromDb) : null,
-      checklist: checklistRes.data ? (checklistRes.data as Record<string, unknown>[]).map(mapChecklistItemFromDb) : null,
-      timeline: timelineRes.data ? (timelineRes.data as Record<string, unknown>[]).map(mapTimelineFromDb) : null,
-      settings: settingsRes.data ? mapSettingsFromDb(settingsRes.data as Record<string, unknown>) : null,
-      appMeta: appMetaRes.data ? mapAppMetaFromDb(appMetaRes.data as Record<string, unknown>) : null,
-    };
-  } catch (error) {
-    console.error("Error fetching cloud wedding data:", error);
-    return null;
+  const errors = [
+    guestsRes.error,
+    budgetRes.error,
+    vendorsRes.error,
+    checklistRes.error,
+    timelineRes.error,
+    settingsRes.error,
+    appMetaRes.error,
+  ].filter(Boolean);
+
+  if (errors.length > 0) {
+    const firstMessage = errors[0]?.message || "Gagal terhubung ke database Supabase";
+    throw new Error(firstMessage);
   }
+
+  return {
+    guests: guestsRes.data ? (guestsRes.data as Record<string, unknown>[]).map(mapGuestFromDb) : null,
+    budget: budgetRes.data ? (budgetRes.data as Record<string, unknown>[]).map(mapBudgetItemFromDb) : null,
+    vendors: vendorsRes.data ? (vendorsRes.data as Record<string, unknown>[]).map(mapVendorFromDb) : null,
+    checklist: checklistRes.data ? (checklistRes.data as Record<string, unknown>[]).map(mapChecklistItemFromDb) : null,
+    timeline: timelineRes.data ? (timelineRes.data as Record<string, unknown>[]).map(mapTimelineFromDb) : null,
+    settings: settingsRes.data ? mapSettingsFromDb(settingsRes.data as Record<string, unknown>) : null,
+    appMeta: appMetaRes.data ? mapAppMetaFromDb(appMetaRes.data as Record<string, unknown>) : null,
+  };
 }
 
-export async function cloudSaveGuest(guest: Guest) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("guests").upsert(mapGuestToDb(guest));
+export async function cloudSaveGuest(guest: Guest): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("guests").upsert(mapGuestToDb(guest));
+  if (error) {
+    console.error("Failed to save guest to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudDeleteGuest(id: string) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("guests").delete().eq("id", id);
+export async function cloudDeleteGuest(id: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("guests").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete guest from Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveBudgetItem(item: BudgetItem) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("budget_items").upsert(mapBudgetItemToDb(item));
+export async function cloudSaveBudgetItem(item: BudgetItem): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("budget_items").upsert(mapBudgetItemToDb(item));
+  if (error) {
+    console.error("Failed to save budget item to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudDeleteBudgetItem(id: string) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("budget_items").delete().eq("id", id);
+export async function cloudDeleteBudgetItem(id: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("budget_items").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete budget item from Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveVendor(vendor: Vendor) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("vendors").upsert(mapVendorToDb(vendor));
+export async function cloudSaveVendor(vendor: Vendor): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("vendors").upsert(mapVendorToDb(vendor));
+  if (error) {
+    console.error("Failed to save vendor to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudDeleteVendor(id: string) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("vendors").delete().eq("id", id);
+export async function cloudDeleteVendor(id: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("vendors").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete vendor from Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveChecklistItem(item: MasterChecklistItem) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("checklist_items").upsert(mapChecklistItemToDb(item));
+export async function cloudSaveChecklistItem(item: MasterChecklistItem): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("checklist_items").upsert(mapChecklistItemToDb(item));
+  if (error) {
+    console.error("Failed to save checklist item to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudDeleteChecklistItem(id: string) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("checklist_items").delete().eq("id", id);
+export async function cloudDeleteChecklistItem(id: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("checklist_items").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete checklist item from Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveTimelineItem(item: TimelineMilestone) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("timeline_milestones").upsert(mapTimelineToDb(item));
+export async function cloudSaveTimelineItem(item: TimelineMilestone): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("timeline_milestones").upsert(mapTimelineToDb(item));
+  if (error) {
+    console.error("Failed to save timeline item to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudDeleteTimelineItem(id: string) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("timeline_milestones").delete().eq("id", id);
+export async function cloudDeleteTimelineItem(id: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("timeline_milestones").delete().eq("id", id);
+  if (error) {
+    console.error("Failed to delete timeline item from Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveSettings(settings: WeddingSettings) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("wedding_settings").upsert(mapSettingsToDb(settings));
+export async function cloudSaveSettings(settings: WeddingSettings): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("wedding_settings").upsert(mapSettingsToDb(settings));
+  if (error) {
+    console.error("Failed to save settings to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
-export async function cloudSaveAppMeta(meta: CloudAppMeta) {
-  if (!supabase || !isSupabaseConfigured()) return;
-  await supabase.from("wedding_settings").upsert(mapAppMetaToDb(meta));
+export async function cloudSaveAppMeta(meta: CloudAppMeta): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+  const { error } = await supabase.from("wedding_settings").upsert(mapAppMetaToDb(meta));
+  if (error) {
+    console.error("Failed to save app_meta to Supabase:", error);
+    return false;
+  }
+  return true;
 }
 
 export async function cloudClearAllData(): Promise<boolean> {
@@ -284,7 +354,7 @@ export async function cloudClearAllData(): Promise<boolean> {
   };
 
   try {
-    await Promise.all([
+    const results = await Promise.all([
       supabase.from("guests").delete().neq("id", "___never___"),
       supabase.from("budget_items").delete().neq("id", "___never___"),
       supabase.from("vendors").delete().neq("id", "___never___"),
@@ -292,9 +362,53 @@ export async function cloudClearAllData(): Promise<boolean> {
       supabase.from("timeline_milestones").delete().neq("id", "___never___"),
       supabase.from("wedding_settings").upsert(mapAppMetaToDb(emptyAppMeta)),
     ]);
-    return true;
+    return results.every((res) => !res.error);
   } catch (error) {
     console.error("Failed to clear cloud data:", error);
+    return false;
+  }
+}
+
+export async function cloudSyncAllData(weddingData: WeddingData): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured()) return false;
+
+  try {
+    const ops = [
+      supabase.from("wedding_settings").upsert(mapSettingsToDb(weddingData.settings)),
+      supabase.from("wedding_settings").upsert(
+        mapAppMetaToDb({
+          eventTasks: weddingData.eventTasks,
+          eventDocuments: weddingData.eventDocuments,
+          eventMetas: weddingData.eventMetas,
+        })
+      ),
+    ];
+
+    if (weddingData.guests.length > 0) {
+      ops.push(supabase.from("guests").upsert(weddingData.guests.map(mapGuestToDb)));
+    }
+    if (weddingData.budgetItems.length > 0) {
+      ops.push(supabase.from("budget_items").upsert(weddingData.budgetItems.map(mapBudgetItemToDb)));
+    }
+    if (weddingData.vendors.length > 0) {
+      ops.push(supabase.from("vendors").upsert(weddingData.vendors.map(mapVendorToDb)));
+    }
+    if (weddingData.checklist.length > 0) {
+      ops.push(supabase.from("checklist_items").upsert(weddingData.checklist.map(mapChecklistItemToDb)));
+    }
+    if (weddingData.timeline.length > 0) {
+      ops.push(supabase.from("timeline_milestones").upsert(weddingData.timeline.map(mapTimelineToDb)));
+    }
+
+    const results = await Promise.all(ops);
+    const failed = results.find((res) => res.error);
+    if (failed?.error) {
+      console.error("Failed to sync all data to Supabase:", failed.error);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Failed to sync all data to Supabase:", error);
     return false;
   }
 }
@@ -303,23 +417,9 @@ export async function cloudSeedDemoData(demoData: WeddingData): Promise<boolean>
   if (!supabase || !isSupabaseConfigured()) return false;
 
   try {
-    await cloudClearAllData();
-    await Promise.all([
-      supabase.from("guests").upsert(demoData.guests.map(mapGuestToDb)),
-      supabase.from("budget_items").upsert(demoData.budgetItems.map(mapBudgetItemToDb)),
-      supabase.from("vendors").upsert(demoData.vendors.map(mapVendorToDb)),
-      supabase.from("checklist_items").upsert(demoData.checklist.map(mapChecklistItemToDb)),
-      supabase.from("timeline_milestones").upsert(demoData.timeline.map(mapTimelineToDb)),
-      supabase.from("wedding_settings").upsert(mapSettingsToDb(demoData.settings)),
-      supabase.from("wedding_settings").upsert(
-        mapAppMetaToDb({
-          eventTasks: demoData.eventTasks,
-          eventDocuments: demoData.eventDocuments,
-          eventMetas: demoData.eventMetas,
-        })
-      ),
-    ]);
-    return true;
+    const cleared = await cloudClearAllData();
+    if (!cleared) return false;
+    return await cloudSyncAllData(demoData);
   } catch (error) {
     console.error("Failed to seed demo data to cloud:", error);
     return false;

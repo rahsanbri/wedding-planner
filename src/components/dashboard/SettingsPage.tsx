@@ -248,10 +248,14 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
     resetData,
     isCloudConnected,
     cloudSyncStatus,
+    cloudError,
+    hasPendingLocalChanges,
     syncWithCloud,
+    pushLocalToCloud,
     updateEventMeta,
   } = useWeddingData();
   const [syncingManual, setSyncingManual] = useState(false);
+  const [pushingLocal, setPushingLocal] = useState(false);
   const [targetDateInput, setTargetDateInput] = useState(
     data.settings.targetDate.slice(0, 10),
   );
@@ -400,13 +404,15 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       return;
     }
 
-    replaceData(result.data);
+    const cloudSynced = await replaceData(result.data);
     setTargetDateInput(result.data.settings.targetDate.slice(0, 10));
     setGuestTargetInput(String(result.data.settings.guestTarget));
     setAccessKeyInput(result.data.settings.accessKey || "AM2027");
     setImportStatus({
-      type: "success",
-      message: `Data berhasil diimpor: ${result.data.guests.length} tamu, ${result.data.budgetItems.length} pos anggaran, ${result.data.timeline.length} agenda.`,
+      type: cloudSynced ? "success" : "error",
+      message: cloudSynced
+        ? `Data berhasil diimpor & disinkronkan ke Cloud: ${result.data.guests.length} tamu, ${result.data.budgetItems.length} pos anggaran, ${result.data.timeline.length} agenda.`
+        : `Data diimpor ke browser ini (${result.data.budgetItems.length} pos anggaran), namun gagal diunggah ke Supabase. Klik "Upload Lokal ke Cloud" saat Supabase aktif.`,
     });
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -612,18 +618,28 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       <div className="soft-card p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f0e6d8] pb-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-serif font-bold text-[#3a281c]">
                 Supabase & Sinkronisasi Cloud Real-Time
               </h2>
               <span
                 className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                  isCloudConnected
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
+                  !isCloudConnected
+                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                    : cloudSyncStatus === "error"
+                      ? "bg-red-50 text-red-700 border-red-200"
+                      : hasPendingLocalChanges
+                        ? "bg-amber-50 text-amber-700 border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
                 }`}
               >
-                {isCloudConnected ? "Terkoneksi Real-Time" : "Mode Penyimpanan Lokal"}
+                {!isCloudConnected
+                  ? "Mode Penyimpanan Lokal"
+                  : cloudSyncStatus === "error"
+                    ? "Koneksi Cloud Terputus"
+                    : hasPendingLocalChanges
+                      ? "Menunggu Upload ke Cloud"
+                      : "Terkoneksi Real-Time"}
               </span>
             </div>
             <p className="text-xs text-[#6f5a49] mt-0.5">
@@ -632,25 +648,57 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
           </div>
 
           {isCloudConnected && (
-            <button
-              type="button"
-              disabled={syncingManual || cloudSyncStatus === "syncing"}
-              onClick={async () => {
-                setSyncingManual(true);
-                await syncWithCloud();
-                setTimeout(() => setSyncingManual(false), 600);
-              }}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#faece0] text-[#b57a41] border border-[#ede4d8] hover:bg-[#f3dfcf] text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors shrink-0"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  syncingManual || cloudSyncStatus === "syncing" ? "animate-spin" : ""
-                }`}
-              />
-              <span>Sinkronkan Sekarang</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={pushingLocal || cloudSyncStatus === "syncing"}
+                onClick={async () => {
+                  setPushingLocal(true);
+                  const ok = await pushLocalToCloud();
+                  setImportStatus({
+                    type: ok ? "success" : "error",
+                    message: ok
+                      ? "Seluruh data di browser ini berhasil diunggah ke Supabase Cloud!"
+                      : "Gagal mengunggah data lokal ke Supabase. Pastikan project Supabase dalam status Healthy.",
+                  });
+                  setTimeout(() => setPushingLocal(false), 500);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-[#6f5a49] border border-[#ede4d8] hover:border-[#c98858] hover:text-[#3a281c] text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{pushingLocal ? "Mengunggah..." : "Upload Lokal ke Cloud"}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={syncingManual || cloudSyncStatus === "syncing"}
+                onClick={async () => {
+                  setSyncingManual(true);
+                  await syncWithCloud();
+                  setTimeout(() => setSyncingManual(false), 600);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#faece0] text-[#b57a41] border border-[#ede4d8] hover:bg-[#f3dfcf] text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    syncingManual || cloudSyncStatus === "syncing" ? "animate-spin" : ""
+                  }`}
+                />
+                <span>Sinkronkan Sekarang</span>
+              </button>
+            </div>
           )}
         </div>
+
+        {cloudSyncStatus === "error" && cloudError && (
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold">Sinkronisasi Supabase Sedang Bermasalah</p>
+              <p className="text-[11px] leading-relaxed text-red-700">{cloudError}</p>
+            </div>
+          </div>
+        )}
 
         <div className="p-4 rounded-2xl bg-[#fdfaf7] border border-[#ede4d8] text-xs space-y-2.5">
           <div className="flex items-start gap-3">
@@ -659,14 +707,18 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
             </span>
             <div className="space-y-1">
               <p className="font-semibold text-[#3a281c]">
-                {isCloudConnected
-                  ? "Database Supabase Aktif & Sinkron"
-                  : "Cara Menghubungkan ke Supabase (Untuk Akses Bersama di HP/Tablet)"}
+                {!isCloudConnected
+                  ? "Cara Menghubungkan ke Supabase (Untuk Akses Bersama di HP/Tablet)"
+                  : cloudSyncStatus === "error"
+                    ? "Mode Cadangan Lokal Aktif (Menunggu Koneksi Supabase)"
+                    : "Database Supabase Aktif & Sinkron"}
               </p>
               <p className="text-[#6f5a49] text-[11px] leading-relaxed">
-                {isCloudConnected
-                  ? "Aplikasi terkoneksi dengan database Supabase. Setiap tamu yang check-in, perubahan anggaran, atau checklist selesai akan tersinkronisasi langsung ke semua HP/tablet yang membuka website."
-                  : "Buat project gratis di Supabase, jalankan file SQL di supabase/schema.sql, lalu tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di environment Vercel Anda."}
+                {!isCloudConnected
+                  ? "Buat project gratis di Supabase, jalankan file SQL di supabase/schema.sql, lalu tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di environment Vercel Anda."
+                  : cloudSyncStatus === "error"
+                    ? "Data baru yang Anda masukkan tetap disimpan aman di perangkat ini dan tidak akan hilang. Setelah project Supabase kembali aktif, klik tombol 'Upload Lokal ke Cloud' atau 'Sinkronkan Sekarang'."
+                    : "Aplikasi terkoneksi dengan database Supabase. Setiap tamu yang check-in, perubahan anggaran, atau checklist selesai akan tersinkronisasi langsung ke semua HP/tablet yang membuka website."}
               </p>
             </div>
           </div>
