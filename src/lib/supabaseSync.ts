@@ -1,10 +1,10 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { Guest, Vendor } from "@/data/supportingData";
-import { BudgetItem } from "@/data/budgetData";
-import { MasterChecklistItem } from "@/data/checklistAndMoodboardData";
-import { TimelineMilestone } from "@/data/timelineRoadmapData";
-import { WeddingTask, WeddingDocument } from "@/data/weddingEvents";
-import { EventMeta, WeddingData, WeddingSettings } from "@/lib/weddingStorage";
+import { Guest, Vendor } from "../data/supportingData";
+import { BudgetItem, normalizeBudgetItem } from "../data/budgetData";
+import { MasterChecklistItem } from "../data/checklistAndMoodboardData";
+import { TimelineMilestone } from "../data/timelineRoadmapData";
+import { WeddingTask, WeddingDocument } from "../data/weddingEvents";
+import { EventMeta, WeddingData, WeddingSettings } from "./weddingStorage";
 import { RealtimeChannel } from "@supabase/supabase-js";
 
 export interface CloudAppMeta {
@@ -42,28 +42,73 @@ export const mapGuestToDb = (guest: Guest) => ({
   updated_at: new Date().toISOString(),
 });
 
-export const mapBudgetItemFromDb = (row: Record<string, unknown>): BudgetItem => ({
-  id: String(row.id || ""),
-  category: (row.category as BudgetItem["category"]) || "Lain-lain",
-  title: String(row.title || ""),
-  vendorName: String(row.vendor_name || ""),
-  estimatedBudget: Number(row.estimated_budget || 0),
-  actualPaid: Number(row.actual_paid || 0),
-  paymentStatus: (row.payment_status as BudgetItem["paymentStatus"]) || "belum_bayar",
-  notes: row.notes ? String(row.notes) : undefined,
-});
+const LEGACY_DB_BUDGET_CATEGORIES = new Set([
+  "Lamaran",
+  "Pre-Wedding",
+  "Midodareni",
+  "Acara Utama",
+  "Dekorasi & Venue",
+  "Dokumentasi",
+  "Busana & MUA",
+  "Katering & FnB",
+  "Lain-lain",
+]);
 
-export const mapBudgetItemToDb = (item: BudgetItem) => ({
-  id: item.id,
-  category: item.category,
-  title: item.title,
-  vendor_name: item.vendorName,
-  estimated_budget: item.estimatedBudget,
-  actual_paid: item.actualPaid,
-  payment_status: item.paymentStatus,
-  notes: item.notes || null,
-  updated_at: new Date().toISOString(),
-});
+const BUDGET_META_REGEX = /^\[\[cat:([^|\]]+)\|sub:([^\]]+)\]\]\s*/;
+
+export const mapBudgetItemFromDb = (row: Record<string, unknown>): BudgetItem => {
+  const rawNotes = row.notes ? String(row.notes) : "";
+  const match = rawNotes.match(BUDGET_META_REGEX);
+
+  let category = String(row.category || "");
+  let subCategory = row.sub_category ? String(row.sub_category) : undefined;
+  let cleanNotes: string | undefined = rawNotes || undefined;
+
+  if (match) {
+    category = match[1].trim();
+    subCategory = match[2].trim();
+    const stripped = rawNotes.slice(match[0].length).trim();
+    cleanNotes = stripped.length > 0 ? stripped : undefined;
+  }
+
+  return normalizeBudgetItem({
+    id: String(row.id || ""),
+    category,
+    subCategory,
+    title: String(row.title || ""),
+    vendorName: String(row.vendor_name || ""),
+    estimatedBudget: Number(row.estimated_budget || 0),
+    actualPaid: Number(row.actual_paid || 0),
+    paymentStatus: (row.payment_status as BudgetItem["paymentStatus"]) || "belum_bayar",
+    notes: cleanNotes,
+  });
+};
+
+export const mapBudgetItemToDb = (item: BudgetItem) => {
+  const normalized = normalizeBudgetItem(item);
+  const sub = normalized.subCategory || "Lain-lain";
+  // Keep DB category within live Postgres CHECK constraint while storing exact main + sub in notes prefix
+  const dbCategory = LEGACY_DB_BUDGET_CATEGORIES.has(sub)
+    ? sub
+    : LEGACY_DB_BUDGET_CATEGORIES.has(normalized.category)
+      ? normalized.category
+      : "Lain-lain";
+  const userNotes = normalized.notes?.trim() || "";
+  const metaPrefix = `[[cat:${normalized.category}|sub:${sub}]]`;
+  const dbNotes = userNotes && userNotes !== "-" ? `${metaPrefix} ${userNotes}` : metaPrefix;
+
+  return {
+    id: normalized.id,
+    category: dbCategory,
+    title: normalized.title,
+    vendor_name: normalized.vendorName,
+    estimated_budget: normalized.estimatedBudget,
+    actual_paid: normalized.actualPaid,
+    payment_status: normalized.paymentStatus,
+    notes: dbNotes,
+    updated_at: new Date().toISOString(),
+  };
+};
 
 export const mapVendorFromDb = (row: Record<string, unknown>): Vendor => ({
   id: String(row.id || ""),

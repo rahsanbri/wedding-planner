@@ -21,11 +21,12 @@ describe("toCsv", () => {
 });
 
 describe("budgetToCsv", () => {
-  it("exports budget rows with readable status", () => {
+  it("exports budget rows with main category, sub-category, and readable status", () => {
     const items: BudgetItem[] = [
       {
         id: "b1",
-        category: "Dekorasi & Venue",
+        category: "Resepsi",
+        subCategory: "Dekorasi & Venue",
         title: "Dekorasi Pelaminan",
         vendorName: "Lotus Floral",
         estimatedBudget: 10_000_000,
@@ -38,6 +39,10 @@ describe("budgetToCsv", () => {
     const csv = budgetToCsv(items);
 
     expect(csv).toContain("Pos Pengeluaran");
+    expect(csv).toContain("Kategori Utama");
+    expect(csv).toContain("Sub-Kategori");
+    expect(csv).toContain("Resepsi");
+    expect(csv).toContain("Dekorasi & Venue");
     expect(csv).toContain("Dekorasi Pelaminan");
     expect(csv).toContain("Lotus Floral");
     expect(csv).toContain("10000000");

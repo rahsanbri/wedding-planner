@@ -1,6 +1,6 @@
 import { eventsDatabase } from "../data/weddingEvents";
 import type { WeddingTask, WeddingDocument } from "../data/weddingEvents";
-import { initialBudgetItems } from "../data/budgetData";
+import { initialBudgetItems, normalizeBudgetItem } from "../data/budgetData";
 import type { BudgetItem } from "../data/budgetData";
 import { initialGuestList, initialVendorList } from "../data/supportingData";
 import type { Guest, Vendor } from "../data/supportingData";
@@ -156,7 +156,9 @@ export function mergeWeddingData(base: WeddingData, stored: unknown): WeddingDat
   let hasUsableField = false;
 
   if (Array.isArray(stored.budgetItems)) {
-    next.budgetItems = stored.budgetItems as BudgetItem[];
+    next.budgetItems = (stored.budgetItems as BudgetItem[]).map((item) =>
+      normalizeBudgetItem(item),
+    );
     hasUsableField = true;
   }
   if (Array.isArray(stored.guests)) {

@@ -57,15 +57,16 @@ export function searchWeddingData(
   }
 
   for (const item of data.budgetItems) {
+    const sub = item.subCategory ? ` • ${item.subCategory}` : "";
     push(
       {
         id: `budget:${item.id}`,
         kind: "budget",
         title: item.title,
-        subtitle: `${item.category} • ${item.vendorName}`,
+        subtitle: `${item.category}${sub} • ${item.vendorName}`,
         view: "budget",
       },
-      `${item.title} ${item.category} ${item.vendorName} ${item.notes ?? ""}`,
+      `${item.title} ${item.category} ${item.subCategory ?? ""} ${item.vendorName} ${item.notes ?? ""}`,
     );
   }
 

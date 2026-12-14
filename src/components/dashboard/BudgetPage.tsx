@@ -15,8 +15,13 @@ import {
   ArrowDown,
   Download,
 } from "lucide-react";
-import { BUDGET_CATEGORIES, BudgetItem } from "@/data/budgetData";
-import { createId } from "@/lib/utils";
+import {
+  BUDGET_CATEGORIES,
+  BUDGET_SUBCATEGORIES,
+  BudgetItem,
+  BudgetSubCategory,
+} from "@/data/budgetData";
+import { cn, createId } from "@/lib/utils";
 import { useWeddingData } from "@/components/providers/WeddingDataProvider";
 import {
   budgetStatusBreakdown,
@@ -42,6 +47,7 @@ interface BudgetPageProps {
 type SortField =
   | "title"
   | "category"
+  | "subCategory"
   | "vendorName"
   | "estimatedBudget"
   | "actualPaid"
@@ -64,22 +70,29 @@ export function BudgetPage({
   const { data, setBudgetItems } = useWeddingData();
   const items = data.budgetItems;
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [filterSubCategory, setFilterSubCategory] = useState<string>("all");
   const [showAddForm, setShowAddForm] = useState(initialShowAddForm);
 
   const [sortField, setSortField] = useState<SortField>("category");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
+  // Add Item State
   const [newTitle, setNewTitle] = useState("");
-  const [newCategory, setNewCategory] = useState<BudgetItem["category"]>("Acara Utama");
+  const [newCategory, setNewCategory] = useState<BudgetItem["category"]>("Resepsi");
+  const [newSubCategory, setNewSubCategory] =
+    useState<BudgetSubCategory>("Dekorasi & Venue");
   const [newVendor, setNewVendor] = useState("");
   const [newEstimate, setNewEstimate] = useState<number | "">("");
   const [newPaid, setNewPaid] = useState<number | "">("");
   const [newStatus, setNewStatus] = useState<BudgetItem["paymentStatus"]>("dp");
   const [newNotes, setNewNotes] = useState("");
 
+  // Edit Item State
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
-  const [editCategory, setEditCategory] = useState<BudgetItem["category"]>("Acara Utama");
+  const [editCategory, setEditCategory] = useState<BudgetItem["category"]>("Resepsi");
+  const [editSubCategory, setEditSubCategory] =
+    useState<BudgetSubCategory>("Dekorasi & Venue");
   const [editVendor, setEditVendor] = useState("");
   const [editEstimate, setEditEstimate] = useState<number>(0);
   const [editPaid, setEditPaid] = useState<number>(0);
@@ -115,12 +128,13 @@ export function BudgetPage({
       id: createId("b"),
       title: newTitle.trim(),
       category: newCategory,
+      subCategory: newSubCategory,
       vendorName: newVendor.trim() || "Belum ditentukan",
       estimatedBudget: Number(newEstimate),
       actualPaid: Number(newPaid || 0),
       paymentStatus:
         Number(newPaid || 0) >= Number(newEstimate) ? "lunas" : newStatus,
-      notes: newNotes.trim() || "-",
+      notes: newNotes.trim() || undefined,
     };
 
     setBudgetItems((prev) => [newItem, ...prev]);
@@ -136,6 +150,7 @@ export function BudgetPage({
     setEditingId(item.id);
     setEditTitle(item.title);
     setEditCategory(item.category);
+    setEditSubCategory(item.subCategory ?? "Lain-lain");
     setEditVendor(item.vendorName);
     setEditEstimate(item.estimatedBudget);
     setEditPaid(item.actualPaid);
@@ -151,6 +166,7 @@ export function BudgetPage({
               ...item,
               title: editTitle.trim() || item.title,
               category: editCategory,
+              subCategory: editSubCategory,
               vendorName: editVendor.trim() || item.vendorName,
               estimatedBudget: Number(editEstimate),
               actualPaid: Number(editPaid),
@@ -170,10 +186,19 @@ export function BudgetPage({
   };
 
   const sortedAndFilteredItems = [...items]
-    .filter((item) => filterCategory === "all" || item.category === filterCategory)
+    .filter((item) => {
+      const matchMain =
+        filterCategory === "all" || item.category === filterCategory;
+      const matchSub =
+        filterSubCategory === "all" ||
+        (item.subCategory ?? "Lain-lain") === filterSubCategory;
+      return matchMain && matchSub;
+    })
     .sort((a, b) => {
-      const valA: string | number = a[sortField];
-      const valB: string | number = b[sortField];
+      const valA =
+        sortField === "subCategory" ? (a.subCategory ?? "Lain-lain") : a[sortField];
+      const valB =
+        sortField === "subCategory" ? (b.subCategory ?? "Lain-lain") : b[sortField];
       if (typeof valA === "string") {
         const res = valA.localeCompare(valB as string);
         return sortOrder === "asc" ? res : -res;
@@ -201,7 +226,7 @@ export function BudgetPage({
       <PageHeader
         eyebrow="Manajemen Keuangan"
         title="Budget Tracker"
-        subtitle="Pantau target estimasi, uang muka, dan pelunasan setiap pos pernikahan."
+        subtitle="Kelola alokasi 5 kategori utama (Lamaran, Pre-Wedding, Midodareni, Gereja, Resepsi) beserta sub-kategorinya."
         onBack={onBack}
         actions={
           <>
@@ -281,7 +306,53 @@ export function BudgetPage({
         </div>
       </div>
 
-      {/* Add Form (appears directly under KPIs when triggered) */}
+      {/* 5 Main Categories Overview Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        {BUDGET_CATEGORIES.map((mainCat) => {
+          const catItems = items.filter((i) => i.category === mainCat);
+          const catEst = catItems.reduce((s, i) => s + i.estimatedBudget, 0);
+          const isSelected = filterCategory === mainCat;
+          return (
+            <button
+              key={mainCat}
+              type="button"
+              onClick={() =>
+                setFilterCategory(isSelected ? "all" : mainCat)
+              }
+              className={cn(
+                "editorial-card p-3 text-left transition-colors cursor-pointer",
+                isSelected
+                  ? "bg-[var(--espresso)] text-[var(--bg-canvas)] border-[var(--espresso)]"
+                  : "hover:border-[var(--champagne)]",
+              )}
+            >
+              <p
+                className={cn(
+                  "text-[11px] font-semibold uppercase tracking-wider truncate",
+                  isSelected ? "text-[var(--champagne)]" : "text-[var(--bronze)]",
+                )}
+              >
+                {mainCat}
+              </p>
+              <p className="num font-serif text-lg font-semibold mt-0.5 truncate">
+                {formatCompactRupiah(catEst)}
+              </p>
+              <p
+                className={cn(
+                  "num text-[10.5px]",
+                  isSelected
+                    ? "text-[var(--bg-canvas)]/75"
+                    : "text-[var(--ink-muted)]",
+                )}
+              >
+                {catItems.length} pos
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Add Form */}
       {showAddForm && (
         <form
           onSubmit={handleAddItem}
@@ -300,25 +371,41 @@ export function BudgetPage({
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Nama pengeluaran (contoh: Souvenir VIP)"
+              placeholder="Nama pengeluaran (contoh: Kebaya & MUA)"
               className="field-input sm:col-span-2"
               required
               autoFocus
             />
             <select
               value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value as BudgetItem["category"])}
-              aria-label="Kategori pengeluaran"
+              onChange={(e) =>
+                setNewCategory(e.target.value as BudgetItem["category"])
+              }
+              aria-label="Kategori utama"
               className="field-input"
             >
               {BUDGET_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                  Acara: {category}
+                </option>
+              ))}
+            </select>
+            <select
+              value={newSubCategory}
+              onChange={(e) =>
+                setNewSubCategory(e.target.value as BudgetSubCategory)
+              }
+              aria-label="Sub-kategori"
+              className="field-input"
+            >
+              {BUDGET_SUBCATEGORIES.map((sub) => (
+                <option key={sub} value={sub}>
+                  Sub: {sub}
                 </option>
               ))}
             </select>
@@ -334,7 +421,9 @@ export function BudgetPage({
             <input
               type="number"
               value={newEstimate}
-              onChange={(e) => setNewEstimate(e.target.value ? Number(e.target.value) : "")}
+              onChange={(e) =>
+                setNewEstimate(e.target.value ? Number(e.target.value) : "")
+              }
               placeholder="Estimasi total (Rp)"
               className="field-input num"
               required
@@ -342,7 +431,9 @@ export function BudgetPage({
             <input
               type="number"
               value={newPaid}
-              onChange={(e) => setNewPaid(e.target.value ? Number(e.target.value) : "")}
+              onChange={(e) =>
+                setNewPaid(e.target.value ? Number(e.target.value) : "")
+              }
               placeholder="Telah dibayar (Rp)"
               className="field-input num"
             />
@@ -359,6 +450,13 @@ export function BudgetPage({
               <option value="belum_bayar">Status: Belum Bayar</option>
             </select>
           </div>
+          <input
+            type="text"
+            value={newNotes}
+            onChange={(e) => setNewNotes(e.target.value)}
+            placeholder="Catatan tambahan (opsional)"
+            className="field-input"
+          />
           <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
@@ -377,16 +475,16 @@ export function BudgetPage({
         </form>
       )}
 
-      {/* Analytics Row: Category Breakdown + Payment Status */}
+      {/* Analytics Row: Main Category Breakdown + Payment Status */}
       {items.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
           <div className="editorial-card p-4 sm:p-5 lg:col-span-7 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
-                Realisasi per Kategori
+                Realisasi per Kategori Utama
               </h2>
               <span className="num text-[11px] font-semibold text-[var(--ink-muted)]">
-                {categoryTotals.length} kategori
+                {categoryTotals.length} kategori aktif
               </span>
             </div>
             <div className="space-y-2.5">
@@ -453,31 +551,55 @@ export function BudgetPage({
 
       {/* Main Budget Ledger */}
       <div className="editorial-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
           <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
             Rincian Pos Anggaran ({sortedAndFilteredItems.length})
           </h2>
 
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            aria-label="Filter kategori anggaran"
-            className="field-input sm:w-52"
-          >
-            <option value="all">Semua Kategori</option>
-            {BUDGET_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              aria-label="Filter kategori utama"
+              className="field-input w-auto"
+            >
+              <option value="all">Semua Kategori Utama</option>
+              {BUDGET_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={filterSubCategory}
+              onChange={(e) => setFilterSubCategory(e.target.value)}
+              aria-label="Filter sub-kategori"
+              className="field-input w-auto"
+            >
+              <option value="all">Semua Sub-Kategori</option>
+              {BUDGET_SUBCATEGORIES.map((sub) => (
+                <option key={sub} value={sub}>
+                  {sub}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {sortedAndFilteredItems.length === 0 ? (
           <EmptyState
             icon={Wallet}
-            title="Belum ada pos anggaran"
-            description="Tambahkan rencana pos biaya agar total anggaran dan progres pembayaran selalu terpantau."
+            title={
+              items.length === 0
+                ? "Belum ada pos anggaran"
+                : "Tidak ada pos di filter ini"
+            }
+            description={
+              items.length === 0
+                ? "Tambahkan pos biaya berdasarkan 5 kategori utama (Lamaran, Pre-Wedding, Midodareni, Gereja, Resepsi) dan sub-kategorinya."
+                : "Ubah filter kategori utama atau sub-kategori untuk melihat pos anggaran lainnya."
+            }
             actionLabel="Tambah Pos Pertama"
             onAction={() => setShowAddForm(true)}
           />
@@ -501,7 +623,15 @@ export function BudgetPage({
                       className="py-2.5 px-3 cursor-pointer hover:text-[var(--ink-primary)] group"
                     >
                       <span className="inline-flex items-center">
-                        Kategori {renderSortIcon("category")}
+                        Kategori Utama {renderSortIcon("category")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("subCategory")}
+                      className="py-2.5 px-3 cursor-pointer hover:text-[var(--ink-primary)] group"
+                    >
+                      <span className="inline-flex items-center">
+                        Sub-Kategori {renderSortIcon("subCategory")}
                       </span>
                     </th>
                     <th
@@ -559,12 +689,28 @@ export function BudgetPage({
                               onChange={(e) =>
                                 setEditCategory(e.target.value as BudgetItem["category"])
                               }
-                              aria-label="Edit kategori anggaran"
+                              aria-label="Edit kategori utama"
                               className="field-input min-h-[34px] py-1"
                             >
                               {BUDGET_CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
                                   {c}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <select
+                              value={editSubCategory}
+                              onChange={(e) =>
+                                setEditSubCategory(e.target.value as BudgetSubCategory)
+                              }
+                              aria-label="Edit sub-kategori"
+                              className="field-input min-h-[34px] py-1"
+                            >
+                              {BUDGET_SUBCATEGORIES.map((sub) => (
+                                <option key={sub} value={sub}>
+                                  {sub}
                                 </option>
                               ))}
                             </select>
@@ -648,7 +794,10 @@ export function BudgetPage({
                           )}
                         </td>
                         <td className="py-3 px-3">
-                          <StatusBadge>{item.category}</StatusBadge>
+                          <StatusBadge tone="accent">{item.category}</StatusBadge>
+                        </td>
+                        <td className="py-3 px-3">
+                          <StatusBadge>{item.subCategory ?? "Lain-lain"}</StatusBadge>
                         </td>
                         <td className="py-3 px-3 text-[var(--ink-secondary)]">
                           {item.vendorName}
@@ -715,7 +864,7 @@ export function BudgetPage({
                           onChange={(e) =>
                             setEditCategory(e.target.value as BudgetItem["category"])
                           }
-                          aria-label="Kategori pos anggaran"
+                          aria-label="Kategori utama"
                           className="field-input"
                         >
                           {BUDGET_CATEGORIES.map((c) => (
@@ -724,15 +873,29 @@ export function BudgetPage({
                             </option>
                           ))}
                         </select>
-                        <input
-                          type="text"
-                          value={editVendor}
-                          onChange={(e) => setEditVendor(e.target.value)}
-                          placeholder="Vendor / PIC"
-                          aria-label="Vendor atau PIC"
+                        <select
+                          value={editSubCategory}
+                          onChange={(e) =>
+                            setEditSubCategory(e.target.value as BudgetSubCategory)
+                          }
+                          aria-label="Sub-kategori"
                           className="field-input"
-                        />
+                        >
+                          {BUDGET_SUBCATEGORIES.map((sub) => (
+                            <option key={sub} value={sub}>
+                              {sub}
+                            </option>
+                          ))}
+                        </select>
                       </div>
+                      <input
+                        type="text"
+                        value={editVendor}
+                        onChange={(e) => setEditVendor(e.target.value)}
+                        placeholder="Vendor / PIC"
+                        aria-label="Vendor atau PIC"
+                        className="field-input"
+                      />
                       <div className="grid grid-cols-2 gap-2">
                         <input
                           type="number"
@@ -791,8 +954,12 @@ export function BudgetPage({
                         <p className="text-[13px] font-semibold text-[var(--ink-primary)]">
                           {item.title}
                         </p>
-                        <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">
-                          {item.category} • {item.vendorName}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <StatusBadge tone="accent">{item.category}</StatusBadge>
+                          <StatusBadge>{item.subCategory ?? "Lain-lain"}</StatusBadge>
+                        </div>
+                        <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                          {item.vendorName}
                         </p>
                       </div>
                       <StatusBadge tone={meta.tone} dot>

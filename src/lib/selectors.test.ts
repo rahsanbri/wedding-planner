@@ -97,8 +97,8 @@ describe("budgetSummary", () => {
 
   it("sums estimates and payments and rounds the paid percentage", () => {
     const items = [
-      budgetItem("Acara Utama", 15_000_000, 15_000_000),
-      budgetItem("Dekorasi & Venue", 90_000_000, 30_000_000),
+      budgetItem("Gereja", 15_000_000, 15_000_000),
+      budgetItem("Resepsi", 90_000_000, 30_000_000),
     ];
 
     expect(budgetSummary(items)).toEqual({
@@ -193,16 +193,16 @@ describe("categoryBreakdown", () => {
 
   it("groups paid and estimated amounts by category, largest first", () => {
     const items = [
-      budgetItem("Acara Utama", 15_000_000, 15_000_000),
-      budgetItem("Dekorasi & Venue", 90_000_000, 30_000_000),
-      budgetItem("Acara Utama", 5_000_000, 5_000_000),
-      budgetItem("Dokumentasi", 50_000_000, 20_000_000),
+      budgetItem("Gereja", 15_000_000, 15_000_000),
+      budgetItem("Resepsi", 90_000_000, 30_000_000),
+      budgetItem("Gereja", 5_000_000, 5_000_000),
+      budgetItem("Pre-Wedding", 50_000_000, 20_000_000),
     ];
 
     expect(categoryBreakdown(items)).toEqual([
-      { category: "Dekorasi & Venue", estimated: 90_000_000, paid: 30_000_000 },
-      { category: "Dokumentasi", estimated: 50_000_000, paid: 20_000_000 },
-      { category: "Acara Utama", estimated: 20_000_000, paid: 20_000_000 },
+      { category: "Resepsi", estimated: 90_000_000, paid: 30_000_000 },
+      { category: "Pre-Wedding", estimated: 50_000_000, paid: 20_000_000 },
+      { category: "Gereja", estimated: 20_000_000, paid: 20_000_000 },
     ]);
   });
 });
@@ -242,10 +242,10 @@ describe("budgetStatusBreakdown", () => {
 
   it("groups counts and amounts by payment status", () => {
     const items = [
-      budgetItem("Acara Utama", 5_000_000, 5_000_000, "lunas"),
-      budgetItem("Dekorasi & Venue", 10_000_000, 4_000_000, "dp"),
-      budgetItem("Dokumentasi", 5_000_000, 1_000_000, "dp"),
-      budgetItem("Lain-lain", 2_000_000, 0, "belum_bayar"),
+      budgetItem("Gereja", 5_000_000, 5_000_000, "lunas"),
+      budgetItem("Resepsi", 10_000_000, 4_000_000, "dp"),
+      budgetItem("Pre-Wedding", 5_000_000, 1_000_000, "dp"),
+      budgetItem("Midodareni", 2_000_000, 0, "belum_bayar"),
     ];
 
     expect(budgetStatusBreakdown(items)).toEqual([

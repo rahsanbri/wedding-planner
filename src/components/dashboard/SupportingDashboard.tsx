@@ -32,12 +32,8 @@ const categoryColors: Record<BudgetItem["category"], string> = {
   Lamaran: "#B99587",
   "Pre-Wedding": "#879682",
   Midodareni: "#C2A178",
-  "Acara Utama": "#8C5E3C",
-  "Dekorasi & Venue": "#D8BFA0",
-  Dokumentasi: "#6D7D69",
-  "Katering & FnB": "#9E7A69",
-  "Busana & MUA": "#A67C6E",
-  "Lain-lain": "#C9BFB3",
+  Gereja: "#8C5E3C",
+  Resepsi: "#362B25",
 };
 
 export function SupportingDashboard({ onDetailClick }: SupportingDashboardProps) {

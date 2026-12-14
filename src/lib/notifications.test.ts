@@ -28,7 +28,8 @@ describe("buildNotifications", () => {
         budgetItems: [
           {
             id: "b1",
-            category: "Dekorasi & Venue",
+            category: "Resepsi",
+            subCategory: "Dekorasi & Venue",
             title: "Dekorasi Pelaminan",
             vendorName: "Lotus",
             estimatedBudget: 10_000_000,
@@ -37,7 +38,8 @@ describe("buildNotifications", () => {
           },
           {
             id: "b2",
-            category: "Acara Utama",
+            category: "Gereja",
+            subCategory: "Acara Utama",
             title: "Sudah lunas",
             vendorName: "Vendor",
             estimatedBudget: 5_000_000,
@@ -161,7 +163,8 @@ describe("buildNotifications", () => {
       baseData({
         budgetItems: Array.from({ length: 10 }, (_, index) => ({
           id: `b${index}`,
-          category: "Lain-lain" as const,
+          category: "Resepsi" as const,
+          subCategory: "Lain-lain" as const,
           title: `Tagihan ${index}`,
           vendorName: "Vendor",
           estimatedBudget: 1_000_000,

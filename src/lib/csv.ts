@@ -29,7 +29,8 @@ export function budgetToCsv(items: BudgetItem[]): string {
   return toCsv([
     [
       "Pos Pengeluaran",
-      "Kategori",
+      "Kategori Utama",
+      "Sub-Kategori",
       "Vendor / PIC",
       "Target Estimasi",
       "Telah Terbayar",
@@ -39,6 +40,7 @@ export function budgetToCsv(items: BudgetItem[]): string {
     ...items.map((item) => [
       item.title,
       item.category,
+      item.subCategory ?? "Lain-lain",
       item.vendorName,
       item.estimatedBudget,
       item.actualPaid,

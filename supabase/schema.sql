@@ -21,7 +21,7 @@ create table if not exists public.guests (
 -- 2. TABEL ANGGARAN (BUDGET ITEMS)
 create table if not exists public.budget_items (
   id text primary key,
-  category text not null check (category in ('Lamaran', 'Pre-Wedding', 'Midodareni', 'Acara Utama', 'Dekorasi & Venue', 'Dokumentasi', 'Busana & MUA', 'Katering & FnB', 'Lain-lain')),
+  category text not null check (category in ('Lamaran', 'Pre-Wedding', 'Midodareni', 'Gereja', 'Resepsi', 'Acara Utama', 'Dekorasi & Venue', 'Dokumentasi', 'Busana & MUA', 'Katering & FnB', 'Lain-lain')),
   title text not null,
   vendor_name text not null default '',
   estimated_budget numeric not null default 0,
