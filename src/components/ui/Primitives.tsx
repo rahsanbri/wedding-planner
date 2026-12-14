@@ -93,36 +93,36 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
-      <div className="flex items-start gap-3 min-w-0">
+    <div className="flex items-center sm:items-end justify-between gap-2 sm:gap-3 pb-2.5 sm:pb-3.5 border-b border-[var(--border-subtle)]">
+      <div className="flex items-center sm:items-start gap-2 sm:gap-3 min-w-0">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
             aria-label="Kembali ke beranda"
-            className="mt-0.5 inline-flex items-center justify-center w-9 h-9 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] transition-colors shrink-0 cursor-pointer"
+            className="sm:mt-0.5 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] transition-colors shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--bronze)]">
+            <p className="hidden sm:block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--bronze)]">
               {eyebrow}
             </p>
           )}
-          <h1 className="font-serif text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)] leading-tight tracking-tight">
+          <h1 className="font-serif text-[20px] sm:text-[28px] font-semibold text-[var(--ink-primary)] leading-tight tracking-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-[12.5px] sm:text-[13px] text-[var(--ink-secondary)] mt-0.5 leading-snug">
+            <p className="hidden sm:block text-[13px] text-[var(--ink-secondary)] mt-0.5 leading-snug">
               {subtitle}
             </p>
           )}
         </div>
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">{actions}</div>
       )}
     </div>
   );
@@ -144,21 +144,21 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="py-10 px-5 text-center rounded-xl border border-dashed border-[var(--border-champagne)] bg-[var(--bg-surface-warm)]">
-      <div className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] text-[var(--bronze)] flex items-center justify-center mx-auto mb-3">
-        <Icon className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
+    <div className="py-6 sm:py-10 px-4 sm:px-5 text-center rounded-xl border border-dashed border-[var(--border-champagne)] bg-[var(--bg-surface-warm)]">
+      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--bg-subtle)] text-[var(--bronze)] flex items-center justify-center mx-auto mb-2.5 sm:mb-3">
+        <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.75]" aria-hidden="true" />
       </div>
-      <h3 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
+      <h3 className="font-serif text-base sm:text-lg font-semibold text-[var(--ink-primary)]">
         {title}
       </h3>
-      <p className="text-[12.5px] text-[var(--ink-secondary)] max-w-sm mx-auto mt-1 leading-relaxed">
+      <p className="text-xs sm:text-[12.5px] text-[var(--ink-secondary)] max-w-sm mx-auto mt-1 leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] transition-colors cursor-pointer"
+          className="mt-3.5 sm:mt-4 inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-4 py-2 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] transition-colors cursor-pointer"
         >
           {actionLabel}
         </button>

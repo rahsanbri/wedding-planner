@@ -222,7 +222,7 @@ export function BudgetPage({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-3 sm:space-y-5">
       <PageHeader
         eyebrow="Manajemen Keuangan"
         title="Budget Tracker"
@@ -233,25 +233,70 @@ export function BudgetPage({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] cursor-pointer"
+              aria-label="Export CSV"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:min-h-[40px] sm:px-3.5 sm:py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export CSV</span>
+              <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[var(--espresso)] text-[var(--bg-canvas)] text-xs font-semibold hover:bg-[#493B33] cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Tambah Pos</span>
+              <span className="sm:hidden">Tambah</span>
+              <span className="hidden sm:inline">Tambah Pos</span>
             </button>
           </>
         }
       />
 
-      {/* Financial KPI Summary Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* MOBILE: Single Compact Financial Summary Card */}
+      <div className="sm:hidden editorial-card overflow-hidden">
+        <div className="p-3.5 space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                Total Estimasi • {items.length} pos
+              </p>
+              <p className="num font-serif text-[22px] font-semibold text-[var(--ink-primary)] leading-tight mt-0.5">
+                {formatRupiah(totalEstimated)}
+              </p>
+            </div>
+            <span className="num text-xs font-semibold text-[var(--sage-ink)]">
+              {percentagePaid}% lunas
+            </span>
+          </div>
+          <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[var(--sage)]"
+              style={{ width: `${percentagePaid}%` }}
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] bg-[var(--bg-surface-warm)]/60">
+          <div className="px-3.5 py-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+              Terbayar
+            </p>
+            <p className="num text-[13px] font-semibold text-[var(--sage-ink)] mt-0.5">
+              {formatCompactRupiah(totalPaid)}
+            </p>
+          </div>
+          <div className="px-3.5 py-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+              Sisa Tagihan
+            </p>
+            <p className="num text-[13px] font-semibold text-[var(--bronze)] mt-0.5">
+              {formatCompactRupiah(remainingDue)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* TABLET & DESKTOP: Financial KPI Summary Row */}
+      <div className="hidden sm:grid sm:grid-cols-3 gap-3">
         <div className="editorial-card p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
@@ -306,8 +351,52 @@ export function BudgetPage({
         </div>
       </div>
 
-      {/* 5 Main Categories Overview Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      {/* MOBILE: Horizontal 5 Main Categories Filter Strip */}
+      <div
+        className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-0.5"
+        role="tablist"
+        aria-label="Filter kategori utama anggaran"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={filterCategory === "all"}
+          onClick={() => setFilterCategory("all")}
+          className={cn(
+            "min-h-[34px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer",
+            filterCategory === "all"
+              ? "bg-[var(--espresso)] text-[var(--bg-canvas)] border-[var(--espresso)]"
+              : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-subtle)]",
+          )}
+        >
+          Semua ({items.length})
+        </button>
+        {BUDGET_CATEGORIES.map((mainCat) => {
+          const catCount = items.filter((i) => i.category === mainCat).length;
+          const isSelected = filterCategory === mainCat;
+          return (
+            <button
+              key={mainCat}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setFilterCategory(isSelected ? "all" : mainCat)}
+              className={cn(
+                "min-h-[34px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer",
+                isSelected
+                  ? "bg-[var(--espresso)] text-[var(--bg-canvas)] border-[var(--espresso)]"
+                  : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-subtle)]",
+              )}
+            >
+              {mainCat}
+              {catCount > 0 ? ` (${catCount})` : ""}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TABLET & DESKTOP: 5 Main Categories Overview Strip */}
+      <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-5 gap-2.5">
         {BUDGET_CATEGORIES.map((mainCat) => {
           const catItems = items.filter((i) => i.category === mainCat);
           const catEst = catItems.reduce((s, i) => s + i.estimatedBudget, 0);
@@ -475,9 +564,9 @@ export function BudgetPage({
         </form>
       )}
 
-      {/* Analytics Row: Main Category Breakdown + Payment Status */}
+      {/* Analytics Row: Main Category Breakdown + Payment Status (tablet/desktop) */}
       {items.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
           <div className="editorial-card p-4 sm:p-5 lg:col-span-7 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
@@ -550,18 +639,18 @@ export function BudgetPage({
       )}
 
       {/* Main Budget Ledger */}
-      <div className="editorial-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
-          <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
-            Rincian Pos Anggaran ({sortedAndFilteredItems.length})
+      <div className="editorial-card p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[var(--border-subtle)]">
+          <h2 className="font-serif text-[17px] sm:text-lg font-semibold text-[var(--ink-primary)] truncate">
+            Rincian Pos <span className="num">({sortedAndFilteredItems.length})</span>
           </h2>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
               aria-label="Filter kategori utama"
-              className="field-input w-auto"
+              className="hidden md:block field-input w-auto"
             >
               <option value="all">Semua Kategori Utama</option>
               {BUDGET_CATEGORIES.map((category) => (
@@ -575,9 +664,9 @@ export function BudgetPage({
               value={filterSubCategory}
               onChange={(e) => setFilterSubCategory(e.target.value)}
               aria-label="Filter sub-kategori"
-              className="field-input w-auto"
+              className="field-input w-auto max-w-[165px] sm:max-w-none min-h-[34px] sm:min-h-[38px] text-xs"
             >
-              <option value="all">Semua Sub-Kategori</option>
+              <option value="all">Semua Sub</option>
               {BUDGET_SUBCATEGORIES.map((sub) => (
                 <option key={sub} value={sub}>
                   {sub}
@@ -840,8 +929,8 @@ export function BudgetPage({
               </table>
             </div>
 
-            {/* Mobile Stacked Ledger Cards */}
-            <div className="md:hidden space-y-2.5">
+            {/* Mobile Compact Hairline Ledger List */}
+            <div className="md:hidden divide-y divide-[var(--border-subtle)]">
               {sortedAndFilteredItems.map((item) => {
                 const isEditing = editingId === item.id;
                 if (isEditing) {
@@ -849,7 +938,7 @@ export function BudgetPage({
                     <form
                       key={item.id}
                       onSubmit={(e) => handleSaveEdit(item.id, e)}
-                      className="p-3.5 rounded-xl border border-[var(--bronze)] bg-[var(--bg-surface-warm)] space-y-2.5"
+                      className="my-2 p-3 rounded-xl border border-[var(--bronze)] bg-[var(--bg-surface-warm)] space-y-2.5"
                     >
                       <input
                         type="text"
@@ -928,13 +1017,13 @@ export function BudgetPage({
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-semibold"
+                          className="min-h-[36px] px-3 rounded-lg bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-semibold"
                         >
                           Batal
                         </button>
                         <button
                           type="submit"
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--sage-ink)] text-white text-xs font-semibold"
+                          className="min-h-[36px] px-3 rounded-lg bg-[var(--sage-ink)] text-white text-xs font-semibold"
                         >
                           Simpan
                         </button>
@@ -947,62 +1036,49 @@ export function BudgetPage({
                 return (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-warm)] space-y-2.5"
+                    className="py-2.5 first:pt-0 last:pb-0 space-y-1"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-semibold text-[var(--ink-primary)]">
-                          {item.title}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                          <StatusBadge tone="accent">{item.category}</StatusBadge>
-                          <StatusBadge>{item.subCategory ?? "Lain-lain"}</StatusBadge>
-                        </div>
-                        <p className="text-[11px] text-[var(--ink-muted)] mt-1">
-                          {item.vendorName}
-                        </p>
-                      </div>
-                      <StatusBadge tone={meta.tone} dot>
-                        {meta.shortLabel}
-                      </StatusBadge>
+                      <p className="text-[13px] font-semibold text-[var(--ink-primary)] leading-snug min-w-0 truncate">
+                        {item.title}
+                      </p>
+                      <p className="num text-[13px] font-semibold text-[var(--ink-primary)] whitespace-nowrap shrink-0">
+                        {formatCompactRupiah(item.estimatedBudget)}
+                      </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                          Estimasi
-                        </p>
-                        <p className="num font-semibold text-[var(--ink-primary)]">
-                          {formatRupiah(item.estimatedBudget)}
-                        </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-[var(--ink-muted)]">
+                        <span className="font-medium text-[var(--bronze)]">{item.category}</span>
+                        <span>•</span>
+                        <span className="truncate">{item.subCategory ?? "Lain-lain"}</span>
+                        <span>•</span>
+                        <span className="num text-[var(--sage-ink)]">
+                          Bayar {formatCompactRupiah(item.actualPaid)}
+                        </span>
                       </div>
-                      <div className="text-right">
-                        <p className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                          Terbayar
-                        </p>
-                        <p className="num font-semibold text-[var(--sage-ink)]">
-                          {formatRupiah(item.actualPaid)}
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(item)}
-                        className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs font-semibold text-[var(--ink-secondary)]"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteItem(item.id)}
-                        className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-ink)] text-xs font-semibold"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Hapus
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <StatusBadge tone={meta.tone} dot className="px-2 py-0 text-[10px]">
+                          {meta.shortLabel}
+                        </StatusBadge>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(item)}
+                          className="w-8 h-8 rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] flex items-center justify-center cursor-pointer"
+                          aria-label={`Edit ${item.title}`}
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteItem(item.id)}
+                          className="w-8 h-8 rounded-lg text-[var(--status-danger-ink)] hover:bg-[var(--status-danger-bg)] flex items-center justify-center cursor-pointer"
+                          aria-label={`Hapus ${item.title}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
