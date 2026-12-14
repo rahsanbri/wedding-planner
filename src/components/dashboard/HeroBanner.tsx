@@ -72,24 +72,59 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
 
   return (
     <div className="space-y-3 sm:space-y-4">
-      {/* Primary Editorial Overview Banner — Compact, Natural Imagery, Selective Glass */}
+      {/* Primary Editorial Overview Banner — Calm & Minimal on Mobile, Layered Glass on Tablet/Desktop */}
       <section
         aria-label="Ringkasan Pernikahan A&M"
         className="relative rounded-2xl overflow-hidden border border-[var(--border-champagne)] bg-[#F5EFE6] shadow-[var(--shadow-sm)]"
       >
-        {/* Clean bespoke botanical sunlit background (no baked-in text/cards) */}
+        {/* Clean bespoke botanical sunlit background */}
         <div
-          className="absolute inset-0 bg-cover bg-right bg-no-repeat opacity-85 pointer-events-none"
+          className="absolute inset-0 bg-cover bg-right bg-no-repeat opacity-55 md:opacity-85 pointer-events-none"
           style={{ backgroundImage: `url('/editorial-botanical-hero.webp')` }}
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#F8F5EF] via-[#F8F5EF]/88 to-[#F8F5EF]/20 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#F8F5EF] via-[#F8F5EF]/92 md:via-[#F8F5EF]/88 to-[#F8F5EF]/50 md:to-[#F8F5EF]/20 pointer-events-none"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          {/* Left: Personal Editorial Heading + Inline Overall Readiness */}
+        {/* MOBILE COMPACT HEADER (< md): Zero nested boxes, instant scannability */}
+        <div className="relative z-10 p-4 md:hidden space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--bronze)]">
+                {formatWeddingDate(targetDate)}
+              </p>
+              <h1 className="font-serif text-[26px] font-semibold text-[var(--ink-primary)] leading-[1.12] tracking-tight mt-0.5">
+                Hari Bahagia A&amp;M
+              </h1>
+            </div>
+
+            <div className="text-right shrink-0">
+              <p className="num font-serif text-[28px] font-semibold text-[var(--ink-primary)] leading-none">
+                {daysLeft ?? "—"}
+              </p>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--bronze)] mt-0.5">
+                Hari lagi
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="flex-1 h-1.5 rounded-full bg-[#362B25]/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--sage)] transition-all duration-500"
+                style={{ width: `${metrics.overallPercent}%` }}
+              />
+            </div>
+            <span className="num text-[11px] font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
+              {metrics.overallPercent}% siap ({metrics.completedTasks}/{metrics.totalTasks})
+            </span>
+          </div>
+        </div>
+
+        {/* TABLET & DESKTOP EDITORIAL BANNER (>= md) */}
+        <div className="relative z-10 hidden md:flex md:items-center justify-between gap-4 px-6 py-5">
           <div className="min-w-0 max-w-xl">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bronze)]">
               <span>Our Wedding • A &amp; M</span>
@@ -99,11 +134,10 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
               </span>
             </div>
 
-            <h1 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-semibold text-[var(--ink-primary)] leading-[1.12] tracking-tight mt-1">
+            <h1 className="font-serif text-[30px] lg:text-[34px] font-semibold text-[var(--ink-primary)] leading-[1.12] tracking-tight mt-1">
               Hari Bahagia A&amp;M
             </h1>
 
-            {/* Compact Overall Preparation Progress */}
             <div className="mt-2.5 flex items-center gap-3 max-w-md">
               <div className="flex-1 h-1.5 rounded-full bg-[#362B25]/10 overflow-hidden">
                 <div
@@ -117,15 +151,14 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             </div>
           </div>
 
-          {/* Right: Selective Frosted Glass Plaques (Countdown + Next Focus) */}
-          <div className="flex items-stretch gap-2.5 sm:gap-3 shrink-0">
-            <div className="glass-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-center min-w-[122px] sm:min-w-[144px]">
+          <div className="flex items-stretch gap-3 shrink-0">
+            <div className="glass-card rounded-xl px-4 py-3 flex flex-col justify-center min-w-[144px]">
               <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
                 <Calendar className="w-3.5 h-3.5 text-[var(--bronze)] shrink-0" aria-hidden="true" />
                 <span>Hitung Mundur</span>
               </div>
               <div className="mt-0.5 flex items-baseline gap-1.5">
-                <span className="num font-serif text-[26px] sm:text-[30px] font-semibold text-[var(--ink-primary)] leading-none">
+                <span className="num font-serif text-[30px] font-semibold text-[var(--ink-primary)] leading-none">
                   {daysLeft ?? "—"}
                 </span>
                 <span className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -137,7 +170,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             <button
               type="button"
               onClick={() => navigate("checklist")}
-              className="glass-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-center text-left min-w-[132px] sm:min-w-[154px] hover:border-[var(--bronze)] transition-colors cursor-pointer group"
+              className="glass-card rounded-xl px-4 py-3 flex flex-col justify-center text-left min-w-[154px] hover:border-[var(--bronze)] transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">
                 <span>Kesiapan</span>
@@ -147,7 +180,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
                 />
               </div>
               <div className="mt-0.5 flex items-baseline gap-1.5">
-                <span className="num font-serif text-[26px] sm:text-[30px] font-semibold text-[var(--sage-ink)] leading-none">
+                <span className="num font-serif text-[30px] font-semibold text-[var(--sage-ink)] leading-none">
                   {metrics.overallPercent}%
                 </span>
                 <span className="text-[11px] font-medium text-[var(--ink-secondary)] truncate">
@@ -159,9 +192,90 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
         </div>
       </section>
 
-      {/* Secondary Area: 4 Compact Key Metric Strip (Real Data, Clickable Navigation) */}
-      <section aria-label="Metrik Utama Pernikahan" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {/* KPI 1: Anggaran */}
+      {/* MOBILE: Single Calm 2x2 Summary Card (zero card clutter, zero truncated copy) */}
+      <section aria-label="Ringkasan Metrik Mobile" className="md:hidden">
+        <div className="editorial-card grid grid-cols-2 divide-x divide-y divide-[var(--border-subtle)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => navigate("budget")}
+            className="p-3.5 text-left active:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              <span>Anggaran</span>
+              <Wallet className="w-3.5 h-3.5 text-[var(--bronze)]" aria-hidden="true" />
+            </div>
+            <p className="num font-serif text-[21px] font-semibold text-[var(--ink-primary)] leading-tight mt-1">
+              {formatCompactRupiah(metrics.budget.totalEstimated)}
+            </p>
+            <p className="num text-[11px] text-[var(--sage-ink)] font-medium mt-0.5">
+              {metrics.budget.percentPaid}% terbayar
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("guests")}
+            className="p-3.5 text-left active:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              <span>Tamu</span>
+              <Users className="w-3.5 h-3.5 text-[var(--sage-ink)]" aria-hidden="true" />
+            </div>
+            <p className="num font-serif text-[21px] font-semibold text-[var(--ink-primary)] leading-tight mt-1">
+              {metrics.guests.confirmed}
+              <span className="ml-1 text-xs font-sans font-normal text-[var(--ink-muted)]">
+                / {data.settings.guestTarget}
+              </span>
+            </p>
+            <p className="num text-[11px] text-[var(--ink-muted)] mt-0.5">
+              {metrics.guests.percentConfirmed}% hadir
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("checklist")}
+            className="p-3.5 text-left active:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              <span>Checklist</span>
+              <CheckSquare className="w-3.5 h-3.5 text-[var(--rose-taupe-ink)]" aria-hidden="true" />
+            </div>
+            <p className="num font-serif text-[21px] font-semibold text-[var(--ink-primary)] leading-tight mt-1">
+              {metrics.checklist.completed}
+              <span className="ml-1 text-xs font-sans font-normal text-[var(--ink-muted)]">
+                / {metrics.checklist.total}
+              </span>
+            </p>
+            <p className="num text-[11px] text-[var(--ink-muted)] mt-0.5">
+              {metrics.checklist.total - metrics.checklist.completed} tersisa
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(data.vendors.length > 0 ? "vendors" : "rundown")}
+            className="p-3.5 text-left active:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              <span>Vendor</span>
+              <Briefcase className="w-3.5 h-3.5 text-[var(--bronze)]" aria-hidden="true" />
+            </div>
+            <p className="num font-serif text-[21px] font-semibold text-[var(--ink-primary)] leading-tight mt-1">
+              {data.vendors.length}
+              <span className="ml-1 text-xs font-sans font-normal text-[var(--ink-muted)]">
+                mitra
+              </span>
+            </p>
+            <p className="num text-[11px] text-[var(--ink-muted)] mt-0.5">
+              {data.timeline.length} agenda
+            </p>
+          </button>
+        </div>
+      </section>
+
+      {/* TABLET & DESKTOP: 4 Distinct High-Signal KPI Cards */}
+      <section aria-label="Metrik Utama Pernikahan" className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         <button
           type="button"
           onClick={() => navigate("budget")}
@@ -174,7 +288,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             <Wallet className="w-4 h-4 text-[var(--bronze)] shrink-0" aria-hidden="true" />
           </div>
           <p
-            className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5 truncate"
+            className="num font-serif text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5 truncate"
             title={formatRupiah(metrics.budget.totalEstimated)}
           >
             {formatCompactRupiah(metrics.budget.totalEstimated)}
@@ -195,7 +309,6 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
           </div>
         </button>
 
-        {/* KPI 2: Tamu & RSVP */}
         <button
           type="button"
           onClick={() => navigate("guests")}
@@ -207,7 +320,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             </span>
             <Users className="w-4 h-4 text-[var(--sage-ink)] shrink-0" aria-hidden="true" />
           </div>
-          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+          <p className="num font-serif text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
             {metrics.guests.confirmed}{" "}
             <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
               / {data.settings.guestTarget} pax
@@ -220,7 +333,6 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
           </p>
         </button>
 
-        {/* KPI 3: Master Checklist */}
         <button
           type="button"
           onClick={() => navigate("checklist")}
@@ -232,7 +344,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             </span>
             <CheckSquare className="w-4 h-4 text-[var(--rose-taupe-ink)] shrink-0" aria-hidden="true" />
           </div>
-          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+          <p className="num font-serif text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
             {metrics.checklist.completed}{" "}
             <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
               / {metrics.checklist.total} tugas
@@ -251,7 +363,6 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
           </div>
         </button>
 
-        {/* KPI 4: Vendor & Agenda */}
         <button
           type="button"
           onClick={() => navigate(data.vendors.length > 0 ? "vendors" : "rundown")}
@@ -263,7 +374,7 @@ export function HeroBanner({ onNavigate, onViewGuestDetail }: HeroBannerProps) {
             </span>
             <Briefcase className="w-4 h-4 text-[var(--bronze)] shrink-0" aria-hidden="true" />
           </div>
-          <p className="num font-serif text-[21px] sm:text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
+          <p className="num font-serif text-[23px] font-semibold text-[var(--ink-primary)] leading-tight mt-1.5">
             {data.vendors.length}{" "}
             <span className="text-sm font-sans font-normal text-[var(--ink-muted)]">
               mitra

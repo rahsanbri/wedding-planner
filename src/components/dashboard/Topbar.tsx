@@ -106,12 +106,12 @@ export function Topbar({
         />
       )}
 
-      {/* Left: Mobile/Tablet menu trigger + contextual title + Cloud Sync */}
+      {/* Left: Tablet menu trigger + contextual title + Cloud Sync */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden w-10 h-10 -ml-1 rounded-lg flex items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
+          className="hidden md:flex lg:hidden w-10 h-10 -ml-1 rounded-lg items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
           aria-label="Buka menu navigasi"
         >
           <Menu className="w-5 h-5" />
@@ -120,9 +120,9 @@ export function Topbar({
         {/* Mobile Brand + Context */}
         <div className="flex items-center gap-2 min-w-0">
           <span className="md:hidden text-[var(--bronze)] shrink-0">
-            <AmRingsLogo className="w-5 h-4" />
+            <AmRingsLogo className="w-6 h-4" />
           </span>
-          <span className="text-[13.5px] sm:text-[14px] font-semibold text-[var(--ink-primary)] truncate">
+          <span className="text-[14px] font-semibold text-[var(--ink-primary)] truncate">
             {currentTitle}
           </span>
         </div>
@@ -185,16 +185,16 @@ export function Topbar({
         </button>
       </div>
 
-      {/* Right: Search, Notifications, Quick Actions (always available on every view) */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {/* Right: Search, Notifications, Quick Actions (clean ghost controls on mobile) */}
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {onOpenSearch && (
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Cari tamu, vendor, anggaran, atau tugas"
-            className="inline-flex items-center gap-2 min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-10 h-10 md:w-auto md:h-auto md:min-h-[36px] md:px-3 rounded-lg bg-transparent md:bg-[var(--bg-surface)] md:border md:border-[var(--border-default)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] md:hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] md:hover:border-[var(--champagne)] transition-colors cursor-pointer"
           >
-            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Search className="w-[18px] h-[18px] md:w-4 md:h-4 shrink-0" aria-hidden="true" />
             <span className="hidden md:inline text-xs">Cari...</span>
             <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--bg-subtle)] text-[var(--ink-muted)] border border-[var(--border-subtle)]">
               Ctrl K
@@ -213,11 +213,11 @@ export function Topbar({
             aria-label={`Notifikasi (${unreadCount} belum dibaca)`}
             aria-expanded={notificationsOpen}
             aria-haspopup="menu"
-            className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-default)] hover:text-[var(--ink-primary)] hover:border-[var(--champagne)] flex items-center justify-center transition-colors cursor-pointer"
+            className="relative w-10 h-10 md:w-9 md:h-9 rounded-lg bg-transparent md:bg-[var(--bg-surface)] text-[var(--ink-secondary)] md:border md:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] md:hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] md:hover:border-[var(--champagne)] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Bell className="w-4 h-4" aria-hidden="true" />
+            <Bell className="w-[18px] h-[18px] md:w-4 md:h-4" aria-hidden="true" />
             {unreadCount > 0 && (
-              <span className="num absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B4464F] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-[var(--bg-canvas)]">
+              <span className="num absolute top-1 right-1 md:-top-1 md:-right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#B4464F] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-[var(--bg-canvas)]">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}

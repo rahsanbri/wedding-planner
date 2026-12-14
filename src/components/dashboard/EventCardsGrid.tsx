@@ -55,17 +55,68 @@ export function EventCardsGrid({
   const { data } = useWeddingData();
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-serif text-[19px] sm:text-[21px] font-semibold text-[var(--ink-primary)] tracking-tight">
-          Rangkaian Acara Utama
+          Rangkaian Acara
         </h2>
-        <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+        <span className="hidden sm:inline text-[11px] font-medium text-[var(--ink-muted)]">
           4 pilar utama pernikahan
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+      {/* MOBILE: Single clean grouped list (4 sleek hairline rows, zero card clutter) */}
+      <div className="sm:hidden editorial-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+        {eventCardData.map((card) => {
+          const Icon = card.icon;
+          const tasks = data.eventTasks[card.id] ?? [];
+          const progress = eventProgress(tasks);
+          const meta = data.eventMetas?.[card.id];
+          const displayTitle = meta?.title || card.title;
+          const dateOnly = meta?.targetDate || card.shortLabel;
+
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelectEvent(card.id)}
+              className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left active:bg-[var(--bg-surface-warm)] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={cn(
+                    "w-9 h-9 rounded-lg flex items-center justify-center shrink-0",
+                    card.iconBg,
+                  )}
+                >
+                  <Icon className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
+                    {displayTitle}
+                  </p>
+                  <p className="text-[11px] text-[var(--ink-muted)] truncate">
+                    {dateOnly}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="num text-xs font-semibold text-[var(--ink-secondary)]">
+                  {progress}%
+                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-[var(--ink-muted)]"
+                  aria-hidden="true"
+                />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TABLET & DESKTOP: 2x2 / 4-column compact editorial cards */}
+      <div className="hidden sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {eventCardData.map((card) => {
           const Icon = card.icon;
           const isSelected = selectedEventId === card.id;
@@ -91,10 +142,9 @@ export function EventCardsGrid({
                 onClick={() => onSelectEvent(card.id)}
                 aria-label={`Buka detail ${displayTitle}`}
                 aria-pressed={isSelected}
-                className="absolute inset-0 rounded-[var(--radius-lg)] cursor-pointer"
+                className="absolute inset-0 rounded-[var(--radius-card)] cursor-pointer"
               />
 
-              {/* Top Row: Compact Icon + Title + Quick View */}
               <div className="relative z-10 pointer-events-none flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
@@ -131,7 +181,6 @@ export function EventCardsGrid({
                 )}
               </div>
 
-              {/* Bottom Row: Slim Progress Bar + Task Count */}
               <div className="relative z-10 pointer-events-none space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="num text-[11px] text-[var(--ink-secondary)]">
@@ -141,12 +190,18 @@ export function EventCardsGrid({
                   </span>
                   <span className="num text-[12px] font-semibold text-[var(--ink-primary)] flex items-center gap-0.5">
                     {progress}%
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                    <ChevronRight
+                      className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:translate-x-0.5 transition-transform"
+                      aria-hidden="true"
+                    />
                   </span>
                 </div>
                 <div className="w-full bg-[var(--bg-subtle)] rounded-full h-1.5 overflow-hidden">
                   <div
-                    className={cn("h-full rounded-full transition-all duration-500", card.barColor)}
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500",
+                      card.barColor,
+                    )}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
